@@ -48,6 +48,6 @@ footer strong{display:block;font:700 min(13.5vw,148px)/1.4 var(--display);letter
  .page{padding-top:112px}
  .block-section{padding:48px 0}
 }
-@media(max-width:480px){.status{font-size:0;gap:0;padding:8px;border:none;background:none}}
+@media(max-width:480px){.status{font-size:0;gap:0;padding:16px;border:none;background:none}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
