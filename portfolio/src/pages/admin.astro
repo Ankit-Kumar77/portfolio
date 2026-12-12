@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/admin.css';
+---
+<Layout title="Writing desk">
+ <div class="wrap page pb-24" id="desk">
+  <div class="flex flex-wrap justify-between gap-4 items-center">
+   <span class="eyebrow">// Admin</span>
+   <a class="meta" href="/signout-with-chatgpt?return_to=%2F" target="_top">Sign out</a>
+  </div>
+  <h1>Writing desk</h1>
+  <p role="status" id="feedback">Opening your workspace…</p>
+  <div id="workspace" hidden>
+   <div class="tools">
+    <button id="new" class="action primary">New post</button>
+    <a href="/blog/" class="action">View blog</a>
+   </div>
+   <div class="editor">
+    <section class="panel">
+     <h3>Posts</h3>
+     <div id="library"></div>
+    </section>
+    <form id="article" class="panel">
+     <div class="flex justify-between items-center gap-3">
+      <h3 id="state">New draft</h3>
+      <a hidden id="view" class="meta" target="_blank" rel="noopener">View post</a>
+     </div>
+     <label>Title<input name="title" maxlength="120" required placeholder="What are you writing about?"/></label>
+     <label>Post URL<span class="meta"> /blog/</span><input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="96" required placeholder="my-first-post"/></label>
+     <label>Summary<textarea name="description" maxlength="280" rows="2" placeholder="A short introduction for the blog page"></textarea></label>
+     <label>Tags<input name="tags" maxlength="120" placeholder="DevOps, Grafana, SRE"/></label>
+     <label>Cover image<input name="cover" maxlength="500" type="url" placeholder="https://…"/></label>
+     <div class="tools">
+      <button type="button" class="action" id="toggle-preview">Preview</button>
+      <a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener">Markdown help</a>
+     </div>
+     <label id="body-label">Post body<textarea required rows="14" maxlength="120000" name="body" placeholder="Write in Markdown…"></textarea></label>
+     <div hidden class="writing" id="preview"></div>
+     <div class="tools">
+      <button class="action primary" value="publish" id="publish">Publish</button>
+      <button class="action" value="draft" id="draft">Save draft</button>
+     </div>
+     <p role="status" id="save-state"></p>
+    </form>
+   </div>
+  </div>
+ </div>
+</Layout>
+<script>
+ import '../scripts/desk';
+</script>

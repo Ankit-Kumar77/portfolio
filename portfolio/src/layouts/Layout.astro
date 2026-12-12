@@ -41,7 +41,7 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
       <div class="flex flex-wrap gap-5"><a href="/about/">About</a><a href="/blog/">Blog</a><a href="/rss.xml">RSS</a><a href={p.github}>GitHub</a>{p.resume && <a href={p.resume}>Résumé</a>}</div>
     </div>
     <strong aria-hidden="true">{p.name}</strong>
-    <div class="flex justify-between"><span>© {new Date().getFullYear()} {p.name}</span><a href="#content">Back to top</a></div>
+    <div class="flex flex-wrap gap-4 justify-between"><span>© {new Date().getFullYear()} {p.name}</span><a href="/admin/" target="_top">Admin</a><a href="#content">Back to top</a></div>
   </footer>
   <script>
     const menu = document.getElementById('menu')!;

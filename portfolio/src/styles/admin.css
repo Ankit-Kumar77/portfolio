@@ -1,0 +1,18 @@
+#desk .panel{padding:clamp(18px,3vw,32px)}
+#desk .editor{display:grid;gap:22px;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);align-items:start}
+#desk .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0}
+#desk .primary{background:white;color:black}
+#desk .primary:hover{background:#bdf8ce}
+#desk label{display:block;margin:18px 0;color:#ddd;font-size:.94rem}
+#desk :is(input,textarea){display:block;width:100%;min-width:0;background:#080808;border:1px solid #363636;padding:12px 14px;border-radius:10px;margin-top:8px;font:1rem/1.55 'Inter Variable',sans-serif}
+#desk textarea[name=body]{font-family:var(--mono)}
+#desk input:read-only{color:#999}
+#desk button:disabled{opacity:.5;cursor:progress}
+#desk [role=status]{color:#b6eaca;overflow-wrap:anywhere}
+#desk [role=status].error{color:#ffb6ad}
+#desk #library{margin-top:16px;max-height:60svh;overflow:auto}
+#desk #library button{display:block;text-align:left;padding:15px 3px;width:100%;border-top:1px solid #333;overflow-wrap:anywhere}
+#desk #library button:hover,#desk #library button[aria-current=true]{color:var(--green)}
+#desk #library small{display:block;color:#aaa;margin-top:6px}
+@media(max-width:760px){#desk .editor{grid-template-columns:minmax(0,1fr)}#desk #library{max-height:210px}}
+
