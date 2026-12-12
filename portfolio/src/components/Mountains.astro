@@ -1,0 +1,31 @@
+---
+let seed=89;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+const layers=[
+ [244,213,242,197,230,159,204,135,180,118,151,97,137,68,109,45,94,18,57,3],
+ [275,244,263,224,251,198,229,174,211,159,202,137,178,119,148,83,126,58,103,39],
+ [302,274,282,258,281,232,269,208,248,193,239,173,227,157,202,133,179,123,169,104],
+ [320,290,311,273,300,264,291,269,296,253,277,240,268,217,253,218,242,196,225,173]
+];
+const outline=(ys:number[])=>ys.map((y,i)=>i*80+','+y).join(' ');
+const trees=Array.from({length:540},(_,i)=>{
+ const x=random()*1520,depth=i/540;
+ const y=286+depth*62+Math.sin(x/74)*10+Math.cos(x/37)*7-x/34;
+ const h=5+random()**2*35*(.65+depth);
+ return {x,y,h,shade:Math.floor(35-depth*24)};
+});
+---
+<svg viewBox="0 0 1520 370" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+   <linearGradient id="mist" x2="0%" y2="100%"><stop stop-color="#56565a" stop-opacity=".12"/><stop offset="1" stop-color="#424244" stop-opacity=".52"/></linearGradient>
+   <linearGradient id="fade" x2="0%" y2="100%"><stop stop-color="#090909" stop-opacity="0"/><stop offset="1" stop-color="#090909"/></linearGradient>
+   <path id="pine" d="M0 0L-2.7 6L-1.3 5.5L-4 10L-2 9.5L-5.5 15L-2.7 14L-7 19L-1 18V21H1V18L7 19L3 14L6 15L2 9.5L4 10L1.4 5.5L3 6Z"/>
+ </defs>
+ {layers.map((ys,i)=><polygon points={outline(ys)+' 1520,370 0,370'} fill="url(#mist)" stroke="#090909" stroke-opacity=".18" stroke-width={8-i}/>)}
+ {trees.map(({x,y,h,shade})=><use href="#pine" transform={'translate('+x.toFixed(1)+' '+(y-h).toFixed(1)+') scale('+(h/21).toFixed(2)+')'} fill={'rgb('+[shade,shade,shade].join(',')+')'}/>)}
+ <rect y="113" width="1520" height="257" fill="url(#fade)"/>
+</svg>
+<style>
+ svg{position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:min(35svh,29vw);pointer-events:none}
+ @media(max-width:700px){svg{height:22svh}}
+</style>

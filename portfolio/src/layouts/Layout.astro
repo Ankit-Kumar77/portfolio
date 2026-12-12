@@ -2,6 +2,7 @@
 import { Menu, X } from '@lucide/astro';
 import { profile as p } from '../data/profile';
 import '../styles/global.css';
+import Atmosphere from '../components/Atmosphere.astro';
 const { title, description = p.introduction } = Astro.props;
 const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],['Skills','/#skills'],['Blog','/blog/'],['Contact','/#contact']];
 ---
@@ -19,6 +20,7 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
   {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>}
 </head>
 <body>
+  <Atmosphere/>
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <a class="mark" href="/" aria-label={p.name + ' home'}>{p.name[0]}</a>
