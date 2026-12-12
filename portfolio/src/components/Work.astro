@@ -1,0 +1,35 @@
+---
+import { skills, projects } from '../data/work';
+import { profile } from '../data/profile';
+import { CodeXml, ExternalLink } from '@lucide/astro';
+---
+{skills.length>0 && <section id="skills" class="wrap block-section">
+ <span class="eyebrow">// Skills</span>
+ <h2>What I know</h2>
+ <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+ {skills.map(({group,items})=><div class="panel">
+  <h3 class="eyebrow mb-5">{group}</h3>
+  <ul class="flex flex-wrap gap-2">{items.map(item=><li class="tag">{item}</li>)}</ul>
+ </div>)}
+ </div>
+</section>}
+<section id="projects" class="wrap block-section">
+ <span class="eyebrow">// Projects</span>
+ <h2>Things I've built</h2>
+ <div class:list={['grid gap-4',projects.length>1 && 'md:grid-cols-2']}>
+  {projects.map(project=><article class="panel">
+   {project.image && <img src={project.image} alt={project.name} loading="lazy" class="w-full aspect-video object-cover rounded-xl mb-6"/>}
+   <div class="flex flex-wrap justify-between gap-4">
+    <h3>{project.name}</h3>
+    <div class="flex flex-wrap items-center gap-5">
+     {project.source && <a href={project.source}><CodeXml size={18}/>Source</a>}
+     {project.live && <a href={project.live}><ExternalLink size={16}/>Live</a>}
+    </div>
+   </div>
+   <p class="my-6 max-w-2xl">{project.summary}</p>
+   <ul class="flex flex-wrap gap-2">{project.tools.map(tool=><li class="tag">{tool}</li>)}</ul>
+  </article>)}
+ </div>
+ <div class="text-center mt-8"><a class="action" href={profile.github+'?tab=repositories'}>View all on GitHub</a></div>
+</section>
+<style>article a{display:flex;align-items:center;gap:7px;font-size:.9rem;color:#ccc}article a:hover{color:white;text-decoration:underline}</style>
