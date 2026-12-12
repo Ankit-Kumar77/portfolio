@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:site": "astro build && node scripts/bundle.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -16,6 +17,8 @@
     "@lucide/astro": "^1.91.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.3.8",
+    "esbuild": "^0.28.2",
+    "markdown-it": "^15.0.3",
     "node": "^24.24.0",
     "tailwindcss": "^4.3.5"
   }

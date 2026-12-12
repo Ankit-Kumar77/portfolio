@@ -1,0 +1,27 @@
+import { build } from 'esbuild';
+import { readFile, readdir, mkdir, copyFile } from 'node:fs/promises';
+import { extname } from 'node:path';
+
+// Serve the small Astro build through the same Worker as the editor.
+const types = {
+  '.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
+  '.xml':'application/xml','.svg':'image/svg+xml','.webp':'image/webp',
+  '.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.pdf':'application/pdf',
+  '.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon','.txt':'text/plain'
+};
+const assets = {};
+for (const entry of await readdir('dist',{recursive:true,withFileTypes:true})) {
+  if (!entry.isFile()) continue;
+  const path = (await import('node:path')).relative('dist',entry.parentPath+'/'+entry.name).replaceAll('\\','/');
+  const type = types[extname(path)];
+  if (!type || path.startsWith('server/') || path.startsWith('.')) continue;
+  assets['/'+path] = [type,(await readFile('dist/'+path)).toString('base64')];
+}
+await build({
+  entryPoints:['worker/index.js'],bundle:true,format:'esm',platform:'browser',
+  target:'es2022',outfile:'dist/server/index.js',minify:true,
+  define:{SITE_ASSETS:JSON.stringify(assets)}
+});
+await mkdir('dist/.openai',{recursive:true});
+await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
+
