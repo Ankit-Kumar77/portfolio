@@ -3,6 +3,11 @@ import { skills, projects } from '../data/work';
 import { profile } from '../data/profile';
 import CodeXml from '@lucide/astro/icons/code-xml';
 import ExternalLink from '@lucide/astro/icons/external-link';
+import Activity from '@lucide/astro/icons/activity';
+import GitBranch from '@lucide/astro/icons/git-branch';
+import Layers from '@lucide/astro/icons/layers';
+import Terminal from '@lucide/astro/icons/terminal';
+const icons = [Activity, GitBranch, Layers, Terminal];
 ---
 {skills.length>0 && <section id="skills" class="wrap block-section">
  <span class="eyebrow">// Skills</span>
@@ -18,7 +23,10 @@ import ExternalLink from '@lucide/astro/icons/external-link';
  <span class="eyebrow">// Projects</span>
  <h2>Things I've built</h2>
  <div class:list={['grid gap-4',projects.length>1 && 'md:grid-cols-2']}>
-  {projects.map(project=><article class="panel">
+  {projects.map((project,index)=>{
+   const Icon = icons[index % icons.length];
+   return <article class="panel flex flex-col">
+   <div class="symbol"><Icon size={25}/></div>
    {project.image && <img src={project.image} alt={project.name} loading="lazy" class="w-full aspect-video object-cover rounded-xl mb-6"/>}
    <div class="flex flex-wrap justify-between gap-4">
     <h3>{project.name}</h3>
@@ -28,9 +36,15 @@ import ExternalLink from '@lucide/astro/icons/external-link';
     </div>
    </div>
    <p class="my-6 max-w-2xl">{project.summary}</p>
-   <ul class="flex flex-wrap gap-2">{project.tools.map(tool=><li class="tag">{tool}</li>)}</ul>
-  </article>)}
+   <ul class="flex flex-wrap gap-2 mt-auto">{project.tools.map(tool=><li class="tag">{tool}</li>)}</ul>
+  </article>})}
  </div>
  <div class="text-center mt-8"><a class="action" href={profile.github+'?tab=repositories'}>View all on GitHub</a></div>
 </section>
-<style>article a{display:flex;align-items:center;gap:7px;font-size:.9rem;color:#ccc}article a:hover{color:white;text-decoration:underline}</style>
+<style>
+ .symbol{margin-bottom:26px;color:#a1ebc4}
+ article{background:radial-gradient(ellipse at top left,#12221a,transparent 53%),#101010;transition:border-color .2s}
+ article:hover{border-color:#415f50}
+ article a{display:flex;align-items:center;gap:7px;font-size:.9rem;color:#ccc}
+ article a:hover{color:white;text-decoration:underline}
+</style>
