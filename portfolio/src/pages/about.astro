@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile as p } from '../data/profile';
+---
+<Layout title="About">
+ <div class="wrap page">
+  <a href="/" class="meta muted-link">Back to home</a>
+  <div class="eyebrow mt-12">// About</div>
+  <h1>I'm {p.name}</h1>
+  <p class="text-xl max-w-2xl">{p.introduction}</p>
+  {p.bio && <section><h2>About me</h2><p class="max-w-2xl whitespace-pre-line">{p.bio}</p></section>}
+  {p.interests.length>0 && <section><h2>What I do</h2><div class="grid sm:grid-cols-2 gap-4">
+   {p.interests.map(item=><div class="panel"><h3>{item.title}</h3><p>{item.description}</p></div>)}
+  </div></section>}
+  {p.education.length>0 && <section><h2>Education</h2>
+   {p.education.map(item=><div class="panel mb-4"><span class="meta">{item.dates}</span><h3>{item.title}</h3><p>{item.school}</p><p>{item.details}</p></div>)}
+  </section>}
+  <section><h2>Connect</h2><div class="flex flex-wrap gap-4">
+   <a class="action" href={p.github}>GitHub</a>
+   {p.linkedIn && <a class="action" href={p.linkedIn}>LinkedIn</a>}
+   {p.email && <a class="action" href={'mailto:'+p.email}>Email</a>}
+   <a class="action" href="/#contact">Contact</a>
+  </div></section>
+ </div>
+</Layout>
+<style>section{margin:64px 0}h2{font-size:2rem}h3{margin:10px 0}</style>
