@@ -1,5 +1,6 @@
 import {authorize,fail} from './storage.js';
 import {editor,renderBlog,live,addFeed,preview} from './posts.js';
+import {receive,inbox,settings,update,applyProfile} from './contact.js';
 
 const assets=SITE_ASSETS;
 const noStore={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -18,6 +19,17 @@ async function serve(request,env){
     await authorize(request,env);
   }
   if(path==='/api/admin/session' && get)return json({owner:true});
+  if(path==='/api/contact' && request.method==='POST')return json(await receive(request,env.BUCKET));
+  if(path==='/api/admin/inbox' && get)return json(await inbox(env.BUCKET));
+  if(path==='/api/admin/settings'){
+    if(get)return json(await settings(env.BUCKET));
+    if(request.method==='POST')return json(await update(request,env.BUCKET));
+  }
+  if(get&&/^\/media\/[a-f0-9-]+$/.test(path)){
+    const object=await env.BUCKET.get(path.slice(1));
+    if(!object)fail(404,'File not found.');
+    return new Response(object.body,{headers:{...noStore,'Content-Type':object.httpMetadata.contentType}});
+  }
   if(path==='/api/admin/preview' && request.method==='POST')
     return json({html:preview((await request.json()).body)});
   if(path==='/api/admin/posts'||path.startsWith('/api/admin/posts/'))
@@ -32,13 +44,17 @@ async function serve(request,env){
   const headers={...noStore,'Content-Type':type};
   if(/^\/blog(?:\/index\.html|\/)?$/.test(path)||(!existing&&slug)){
     const html=await renderBlog(new TextDecoder().decode(bytes),env.BUCKET,slug,url.origin);
-    return new Response(html,{headers});
+    return new Response(applyProfile(html,await settings(env.BUCKET)),{headers});
   }
   if(path==='/rss.xml'||path==='/sitemap-0.xml'){
     const xml=addFeed(new TextDecoder().decode(bytes),await live(env.BUCKET),url.origin);
     return new Response(xml,{headers});
   }
   if(admin)headers['X-Robots-Tag']='noindex, nofollow';
+  if(type.startsWith('text/html')&&!admin){
+    const html=applyProfile(new TextDecoder().decode(bytes),await settings(env.BUCKET));
+    return new Response(html,{headers});
+  }
   if(path.startsWith('/_astro/'))headers['Cache-Control']='public,max-age=31536000,immutable';
   return new Response(bytes,{headers});
 }

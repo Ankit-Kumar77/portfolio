@@ -14,7 +14,22 @@ import '../styles/admin.css';
    <div class="tools">
     <button id="new" class="action primary">New post</button>
     <a href="/blog/" class="action">View blog</a>
+    <button class="action" id="mail">Inbox</button>
+    <button class="action" id="settings">Profile</button>
    </div>
+   <section hidden id="messages" class="panel mb-8"><h3>Inbox</h3><div id="received"></div></section>
+   <form hidden id="profile" class="panel mb-8">
+    <h3>Public profile</h3>
+    <p class="mt-3">Uploads appear on your portfolio. Use files up to 5 MB each.</p>
+    <input type="hidden" name="version" hidden/>
+    <label>Portrait<input type="file" name="photo" accept="image/webp,image/jpeg,image/png"/></label>
+    <div id="photo-options" hidden><a class="underline" target="_blank" rel="noopener">View portrait</a><label><input type="checkbox" name="remove-photo"/> Remove portrait</label></div>
+    <label>Résumé<input type="file" name="resume" accept="application/pdf"/></label>
+    <div id="resume-options" hidden><a class="underline" target="_blank" rel="noopener">View résumé</a><label><input type="checkbox" name="remove-resume"/> Remove résumé</label></div>
+    <label>Booking URL<input type="url" name="booking" placeholder="https://cal.com/…" maxlength="512"/></label>
+    <button class="action primary">Save profile</button>
+    <p role="status" id="profile-feedback"></p>
+   </form>
    <div class="editor">
     <section class="panel">
      <h3>Posts</h3>
@@ -37,8 +52,8 @@ import '../styles/admin.css';
      <label id="body-label">Post body<textarea required rows="14" maxlength="120000" name="body" placeholder="Write in Markdown…"></textarea></label>
      <div hidden class="writing" id="preview"></div>
      <div class="tools">
-      <button class="action primary" value="publish" id="publish">Publish</button>
-      <button class="action" value="draft" id="draft">Save draft</button>
+      <button type="button" class="action primary" value="publish" id="publish">Publish</button>
+      <button type="button" class="action" value="draft" id="draft">Save draft</button>
      </div>
      <p role="status" id="save-state"></p>
     </form>

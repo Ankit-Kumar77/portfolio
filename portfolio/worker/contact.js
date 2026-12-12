@@ -1,0 +1,56 @@
+import {fail,field,list,read,save} from './storage.js';
+
+export async function receive(request,bucket) {
+  const data=await request.formData();
+  const email=field(data.get('email'),254);
+  const message=field(data.get('message'),2000);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,'Check the email address.');
+  const updated=new Date().toISOString();
+  const id=crypto.randomUUID();
+  await save(bucket,'inbox/'+id,{email,message,updated},null,{id,updated});
+  return {delivered:true};
+}
+
+export async function inbox(bucket) {
+  const messages=(await list(bucket,'inbox/')).slice(0,50);
+  return Promise.all(messages.map(item=>read(bucket,'inbox/'+item.id)));
+}
+
+export async function settings(bucket) {
+  return await read(bucket,'profile/settings')||{booking:'',photo:'',resume:'',version:''};
+}
+
+export async function update(request,bucket) {
+  const data=await request.formData();
+  const previous=await settings(bucket);
+  if(previous.version!==data.get('version'))fail(409,'Settings changed elsewhere. Refresh and try again.');
+  const booking=field(data.get('booking'),512,false);
+  if(booking&&!/^https:\/\/[a-z0-9.-]+\//i.test(booking))fail(400,'Enter an HTTPS booking link.');
+  const next={booking,photo:previous.photo,resume:previous.resume};
+  for(const name of ['photo','resume']){
+    const file=data.get(name);
+    if(data.has('remove-'+name))next[name]='';
+    if(!file?.size)continue;
+    const allowed=name==='resume'?['application/pdf']:['image/jpeg','image/png','image/webp'];
+    if(!allowed.includes(file.type)||file.size>5*1024*1024)
+      fail(400,'Use a JPEG, WebP or PNG photo and a PDF résumé, each up to 5 MB.');
+    const key='media/'+crypto.randomUUID();
+    await bucket.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
+    next[name]='/'+key;
+  }
+  const result=await save(bucket,'profile/settings',next,previous.version);
+  for(const name of ['photo','resume']){
+    if(previous[name]&&previous[name]!==next[name])await bucket.delete(previous[name].slice(1));
+  }
+  return result;
+}
+
+export function applyProfile(html,profile) {
+  const {photo,resume,booking}=profile;
+  if(photo)html=html.replace(/<b class="monogram"[^>]*>[^<]*<\/b>/g,
+    '<img alt="Ankit Kumar" class="size-28 rounded-full object-cover" src="'+photo+'">');
+  if(resume)html=html.replace('</nav>','<a class="resume" href="'+resume+'" target="_blank" rel="noopener">Résumé</a></nav>');
+  if(booking)html=html.replace('<span id="booking-slot"></span>',()=>'<a class="action" rel="noopener" href="'+encodeURI(booking).replaceAll('&','&amp;')+'">Book a call</a>');
+  return html;
+}
+

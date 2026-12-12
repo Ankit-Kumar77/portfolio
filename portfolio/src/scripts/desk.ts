@@ -97,9 +97,11 @@ toggle.onclick=async()=>{
  }catch(e){notice(saved,(e as Error).message,true)}
  finally{lock(false)}
 };
-form.onsubmit=async event=>{
- event.preventDefault();
- const published=(event.submitter as HTMLButtonElement)?.value==='publish';
+form.onsubmit=event=>event.preventDefault();
+byId('publish').onclick=()=>submitPost(true);
+byId('draft').onclick=()=>submitPost(false);
+async function submitPost(published:boolean){
+ if(busy || !form.reportValidity())return;
  if(!published&&current?.published&&!confirm('Remove this post from the blog and keep it as a draft?'))return;
  const data=Object.fromEntries(new FormData(form));
  lock(true);notice(saved,'Saving…');
@@ -118,4 +120,61 @@ async function init(){
  }catch(e){notice(feedback,(e as Error).message,true)}
 }
 init();
+
+const messages=byId('messages');
+const profile=byId<HTMLFormElement>('profile');
+const result=byId('profile-feedback');
+function fillSettings(data:Record<string,string>){
+ profile.reset();
+ for(const key of ['version','booking']){
+   (profile.elements.namedItem(key) as HTMLInputElement).value=data[key];
+ }
+ for(const key of ['photo','resume']){
+   const options=byId(key+'-options');
+   options.hidden=!data[key];
+   options.querySelector('a')!.href=data[key]||'/';
+ }
+}
+byId('settings').onclick=async()=>{
+ messages.hidden=true;
+ if(!profile.hidden){profile.hidden=true;return}
+ try{
+   fillSettings(await api('settings'));
+   profile.hidden=false;
+ }catch(e){notice(feedback,(e as Error).message,true)}
+};
+profile.onsubmit=async event=>{
+ event.preventDefault();
+ const btn=profile.querySelector('button')!;
+ btn.disabled=true;
+ notice(result,'Saving profile…');
+ try{
+   const response=await fetch('/api/admin/settings',{method:'POST',body:new FormData(profile),headers:{'X-Portfolio':'1'}});
+   const data=await response.json();
+   if(!response.ok)throw Error(data.error);
+   fillSettings(data);
+   notice(result,'Your profile is up to date.');
+ }catch(e){notice(result,(e as Error).message,true)}
+ finally{btn.disabled=false}
+};
+byId('mail').onclick=async()=>{
+ profile.hidden=true;
+ if(!messages.hidden){messages.hidden=true;return}
+ const container=byId('received');
+ messages.hidden=false;
+ container.textContent='Loading messages…';
+ try{
+   const rows=await api('inbox');
+   container.textContent=rows.length?'Latest 50 messages':'No messages yet.';
+   for(const row of rows){
+     const item=document.createElement('article');
+     const reply=document.createElement('a');
+     reply.href='mailto:'+encodeURIComponent(row.email);
+     reply.textContent=row.email;
+     reply.className='underline';
+     item.append(reply,' · '+new Date(row.updated).toLocaleString()+'\n\n'+row.message);
+     container.append(item);
+   }
+ }catch(e){notice(container,(e as Error).message,true)}
+};
 

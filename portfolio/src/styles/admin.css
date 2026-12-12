@@ -7,6 +7,8 @@
 #desk :is(input,textarea){display:block;width:100%;min-width:0;background:#080808;border:1px solid #363636;padding:12px 14px;border-radius:10px;margin-top:8px;font:1rem/1.55 'Inter Variable',sans-serif}
 #desk textarea[name=body]{font-family:var(--mono)}
 #desk input:read-only{color:#999}
+#desk input[type=checkbox]{display:inline;width:auto}
+#desk #received article{padding:22px 0;border-top:1px solid #333;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:18px}
 #desk button:disabled{opacity:.5;cursor:progress}
 #desk [role=status]{color:#b6eaca;overflow-wrap:anywhere}
 #desk [role=status].error{color:#ffb6ad}
