@@ -7,7 +7,7 @@ import { profile as p } from '../data/profile';
   <a href="/" class="meta muted-link">Back to home</a>
   <div class="eyebrow mt-12">// About</div>
   <h1>I'm {p.name}</h1>
-  <p class="text-xl max-w-2xl">{p.introduction}</p>
+  <p class="text-xl max-w-2xl">{p.introduction.split('I’m Ankit. ').pop()}</p>
   {p.bio && <section><h2>About me</h2><p class="max-w-2xl whitespace-pre-line">{p.bio}</p></section>}
   {p.interests.length>0 && <section><h2>What I do</h2><div class="grid sm:grid-cols-2 gap-4">
    {p.interests.map(item=><div class="panel"><h3>{item.title}</h3><p>{item.description}</p></div>)}

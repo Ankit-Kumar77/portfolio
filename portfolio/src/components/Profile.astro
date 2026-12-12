@@ -4,14 +4,14 @@ import Clock3 from '@lucide/astro/icons/clock-3';
 ---
 <section id="about" class="block-section wrap">
  <span class="eyebrow">// About me</span>
- <h2>Meet the creator</h2>
+ <h2>Behind the dashboards</h2>
  <div class="grid gap-4 md:grid-cols-3">
   <div class="panel flex flex-col items-center justify-center text-center gap-3">
    {p.portrait ? <img class="size-28 rounded-full object-cover" alt={p.name} src={p.portrait}/> : <b class="monogram" aria-hidden="true">{p.name.split(' ').map(word=>word[0]).join('')}</b>}
    <h3>{p.name}</h3><p>{[p.title,p.location].filter(Boolean).join(' · ')}</p>
   </div>
   <div class="panel md:col-span-2 flex flex-col justify-between gap-8">
-   <p class="text-xl">{p.bio || p.introduction}</p>
+   <p class="text-xl">{p.introduction}</p>
    <div class="flex flex-wrap items-center justify-between gap-5">
     <a class="action" href="/about/">More about me</a>
     <div><div class="meta flex items-center gap-2"><Clock3 size={14}/>Local time</div><time data-clock={p.timezone}></time></div>
