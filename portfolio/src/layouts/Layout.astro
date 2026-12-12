@@ -4,6 +4,7 @@ import X from '@lucide/astro/icons/x';
 import { profile as p } from '../data/profile';
 import '../styles/global.css';
 import Atmosphere from '../components/Atmosphere.astro';
+import Player from '../components/Player.astro';
 const { title, description = p.introduction } = Astro.props;
 const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],['Skills','/#skills'],['Blog','/blog/'],['Contact','/#contact']];
 ---
@@ -33,6 +34,7 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
     </nav>
     <a class="status" href="/#contact"><i></i>{p.available ? 'Available' : 'Get in touch'}</a>
   </header>
+  <Player/>
   <main id="content"><slot/></main>
   <footer class="wrap">
     <div class="flex flex-wrap justify-between gap-5"><a href="/">{p.name}</a>

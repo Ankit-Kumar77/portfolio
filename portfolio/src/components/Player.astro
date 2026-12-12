@@ -1,0 +1,94 @@
+---
+import Play from '@lucide/astro/icons/play';
+import Pause from '@lucide/astro/icons/pause';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+---
+<aside aria-label="Ambient music">
+ <button class="play" aria-label="Play" title="Play music"><Play size={15} fill="currentColor"/><Pause size={15} fill="currentColor"/></button>
+ <button class="tracks" aria-label="Track list" aria-expanded="false" aria-controls="playlist"><ChevronDown size={15}/></button>
+ <div id="playlist" hidden>
+  <div class="meta">Soundtrack</div>
+  <button aria-pressed="true">Midnight rain</button>
+  <button aria-pressed="false">Pine valley</button>
+  <button aria-pressed="false">Afterglow</button>
+  <label class="meta">Volume<input type="range" min="0" max="100" value="35"/></label>
+ </div>
+</aside>
+<style>
+ aside{position:fixed;right:16px;top:34px;display:flex;align-items:center;z-index:11;color:#aaa}
+ button{display:grid;place-items:center}
+ button:hover,button[aria-pressed=true]{color:white}
+ .play,.tracks{border:1px solid #343434;border-radius:50%;background:#101010;width:40px;height:40px}
+ .tracks{width:32px;height:32px;margin-left:5px}
+ .play[aria-label=Play] svg:last-child,.play[aria-label=Pause] svg:first-child{display:none}
+ .tracks[aria-expanded=true] svg{transform:rotate(180deg)}
+ #playlist{position:absolute;right:0;top:54px;border-radius:18px;background:#111;border:1px solid #333;box-shadow:0 16px 32px #0008;padding:18px;width:210px}
+ #playlist button{display:block;text-align:left;width:100%;padding:12px 0;font-size:.94rem}
+ #playlist button[aria-pressed=true]::after{content:'●';float:right;color:var(--green)}
+ label{display:grid;gap:8px;margin-top:12px}
+ input{width:100%;accent-color:white}
+ @media(max-width:1050px){aside{right:44px;top:36px}}
+ @media(max-width:850px){aside{right:78px;top:25px}}
+</style>
+<script>
+ const player=document.querySelector('aside')!;
+ const play=player.querySelector<HTMLButtonElement>('.play')!;
+ const toggle=player.querySelector<HTMLButtonElement>('.tracks')!;
+ const playlist=document.getElementById('playlist')!;
+ const buttons=playlist.querySelectorAll('button');
+ const volume=playlist.querySelector('input')!;
+ const tracks=[
+   {notes:[50,57,62,65,69,72,76,69],step:1.1},
+   {notes:[45,52,59,64,67,71,76,79],step:1.4},
+   {notes:[48,55,60,64,67,69,74,76],step:.9}
+ ];
+ let ctx:AudioContext|undefined,master:GainNode,timer:number;
+ let track=0,beat=0;
+ const level=()=>Number(volume.value)/100;
+ function phrase(){
+   if(!ctx)return;
+   const {notes,step}=tracks[track];
+   const now=ctx.currentTime;
+   const note=notes[[0,4,2,5,1,6,3,7,0,5,3,2,1,4,6,3][beat++%16]];
+   const tone=ctx.createOscillator(),amp=ctx.createGain();
+   tone.frequency.value=440*2**((note-69)/12);
+   amp.gain.setValueAtTime(0,now);
+   amp.gain.linearRampToValueAtTime(.17,now+.24);
+   amp.gain.exponentialRampToValueAtTime(.0001,now+step*5);
+   tone.connect(amp).connect(master);
+   tone.start(now);tone.stop(now+step*5);
+   timer=window.setTimeout(phrase,1000*step);
+ }
+ function stop(){
+   window.clearTimeout(timer);
+   if(ctx){
+     const old=ctx;
+     master.gain.setTargetAtTime(0,old.currentTime,.025);
+     window.setTimeout(()=>old.close(),200);
+     ctx=undefined;
+   }
+   play.setAttribute('aria-label','Play');play.title='Play music';
+ }
+ function start(){
+   ctx=new AudioContext();void ctx.resume();
+   master=ctx.createGain();master.gain.value=level();master.connect(ctx.destination);
+   play.setAttribute('aria-label','Pause');play.title='Pause music';phrase();
+ }
+ play.onclick=()=>ctx?stop():start();
+ volume.oninput=()=>{if(ctx)master.gain.setTargetAtTime(level(),ctx.currentTime,.03)};
+ function expand(open:boolean){
+   playlist.hidden=!open;
+   toggle.setAttribute('aria-expanded',String(open));
+ }
+ toggle.onclick=()=>expand(playlist.hidden);
+ buttons.forEach((btn,index)=>btn.onclick=()=>{
+   stop();track=index;beat=0;
+   buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===btn)));
+   start();
+ });
+ document.addEventListener('click',e=>{if(!player.contains(e.target as Node))expand(false)});
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape' && !playlist.hidden){expand(false);toggle.focus()}
+ });
+ window.addEventListener('pagehide',stop);
+</script>
