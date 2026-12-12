@@ -50,7 +50,7 @@ export function applyProfile(html,profile) {
   if(photo)html=html.replace(/<b class="monogram"[^>]*>[^<]*<\/b>/g,
     '<img alt="Ankit Kumar" class="size-28 rounded-full object-cover" src="'+photo+'">');
   if(resume)html=html.replace('</nav>','<a class="resume" href="'+resume+'" target="_blank" rel="noopener">Résumé</a></nav>');
-  if(booking)html=html.replace('<span id="booking-slot"></span>',()=>'<a class="action" rel="noopener" href="'+encodeURI(booking).replaceAll('&','&amp;')+'">Book a call</a>');
+  if(booking)html=html.replace(/<span id="booking-slot"[^>]*><\/span>/,()=>'<a class="action" rel="noopener" href="'+new URL(booking).href.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">Book a call</a>');
   return html;
 }
 
