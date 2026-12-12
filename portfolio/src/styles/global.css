@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "@fontsource-variable/space-grotesk/latin.css";
-@import "@fontsource-variable/inter/latin.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/inter/index.css";
 @import "@fontsource/space-mono/latin-400.css";
 :root{color-scheme:dark;--mono:'Space Mono',monospace;--display:'Space Grotesk Variable',sans-serif;--muted:#aaa;--line:#292929;--green:#3bdb89;scroll-behavior:smooth;scroll-padding-top:112px;background:#090909;color:#fafafa;font:100% 'Inter Variable',sans-serif}
 body{margin:0;isolation:isolate}

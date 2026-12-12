@@ -1,7 +1,7 @@
 export const profile = {
   name: "Ankit Kumar",
   title: "Developer",
-  roles: ["Developer", "Problem Solver", "Lifelong Learner"],
+  roles: ["Web Developer", "Problem Solver", "Lifelong Learner"],
   timezone: "Asia/Kolkata",
   available: false,
   github: "https://github.com/Ankit-Kumar77",
