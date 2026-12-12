@@ -1,4 +1,5 @@
 import {authorize,fail} from './storage.js';
+import {editor,renderBlog,live,addFeed,preview} from './posts.js';
 
 const assets=SITE_ASSETS;
 const noStore={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -17,12 +18,26 @@ async function serve(request,env){
     await authorize(request,env);
   }
   if(path==='/api/admin/session' && get)return json({owner:true});
+  if(path==='/api/admin/preview' && request.method==='POST')
+    return json({html:preview((await request.json()).body)});
+  if(path==='/api/admin/posts'||path.startsWith('/api/admin/posts/'))
+    return json(await editor(request,env.BUCKET,path,assets));
   if(!get)fail(405,'Unsupported method.');
-  const file=assets[path] || assets[path.replace(/\/?$/,'/index.html')];
+  const slug=path.match(/^\/blog\/([a-z0-9-]+)\/?$/)?.[1];
+  const existing=assets[path] || assets[path.replace(/\/?$/,'/index.html')];
+  const file=existing || (slug && assets['/blog/index.html']);
   if(!file) return new Response('Page not found',{status:404});
   const [type,encoded]=file;
   const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
   const headers={...noStore,'Content-Type':type};
+  if(/^\/blog(?:\/index\.html|\/)?$/.test(path)||(!existing&&slug)){
+    const html=await renderBlog(new TextDecoder().decode(bytes),env.BUCKET,slug,url.origin);
+    return new Response(html,{headers});
+  }
+  if(path==='/rss.xml'||path==='/sitemap-0.xml'){
+    const xml=addFeed(new TextDecoder().decode(bytes),await live(env.BUCKET),url.origin);
+    return new Response(xml,{headers});
+  }
   if(admin)headers['X-Robots-Tag']='noindex, nofollow';
   if(path.startsWith('/_astro/'))headers['Cache-Control']='public,max-age=31536000,immutable';
   return new Response(bytes,{headers});

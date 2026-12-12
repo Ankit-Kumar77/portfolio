@@ -22,6 +22,15 @@ nav a:hover,footer a:hover,.muted-link:hover{color:white}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #36ee8055}
 #menu{display:none}
 .wrap{width:min(1060px,calc(100% - 48px));margin:auto}
+.entry{max-width:740px;margin:0 auto 80px}
+.writing{font-size:1.1rem;line-height:1.85;overflow-wrap:anywhere;color:#ddd}
+.writing p{margin:1.25em 0;color:inherit}
+.writing :is(h1,h2,h3){margin:1.6em 0 .55em;font-size:1.7em}
+.writing :is(ul,ol){list-style:revert;padding-left:1.6em}
+.writing blockquote{border-left:2px solid var(--green);padding-left:20px}
+.writing a{text-decoration:underline;color:white}
+.writing pre,.writing table{display:block;overflow:auto;padding:1em;background:#191919;border-radius:12px}
+.writing :is(td,th){padding:8px;border:1px solid #444}
 .page{padding-top:148px;min-height:75svh}
 .block-section{padding:72px 0}
 h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:-.05em;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}

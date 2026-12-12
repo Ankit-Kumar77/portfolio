@@ -6,6 +6,6 @@ const site = process.env.SITE_URL;
 export default defineConfig({
   devToolbar: { enabled: false },
   site,
-  integrations: site ? [sitemap()] : [],
+  integrations: site ? [sitemap({filter: url=>!new URL(url).pathname.startsWith('/admin')})] : [],
   vite: { plugins: [tailwindcss()] },
 });
