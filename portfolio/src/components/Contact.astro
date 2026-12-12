@@ -1,0 +1,60 @@
+---
+import { profile as p } from '../data/profile';
+import { Coffee, Send } from '@lucide/astro';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+---
+<section id="contact" class="wrap block-section">
+ <div class="eyebrow">// Contact</div>
+ <h2>Let's build something together</h2>
+ <div class:list={['grid gap-5',p.booking && 'md:grid-cols-2']}>
+  <div class="panel">
+   {(endpoint || p.email) && <form method="post" action={endpoint || 'mailto:'+p.email} data-recipient={p.email} class="grid gap-5 mb-7">
+    <label><span class="meta">Your email</span><input type="email" name="email" autocomplete="email" required maxlength="254"/></label>
+    <label><span class="meta">Message</span><textarea name="message" rows="5" required maxlength="2000"></textarea></label>
+    <button class="action justify-self-start" type="submit"><Send size={16}/>{endpoint?'Send message':'Open email app'}</button>
+    <p role="status" hidden></p>
+   </form>}
+   <div class="flex flex-wrap items-center gap-4">
+    <h3 class="mr-auto">Find me online</h3>
+    <a class="action" href={p.github}>GitHub</a>
+    {p.linkedIn && <a class="action" href={p.linkedIn}>LinkedIn</a>}
+    {p.email && <a class="action" href={'mailto:'+p.email}>Email</a>}
+   </div>
+  </div>
+  {p.booking && <div class="panel flex flex-col items-start justify-center gap-5">
+   <Coffee size={32}/><h3>Book a coffee</h3>
+   <p>Pick a time to talk about a project, an idea or a collaboration.</p>
+   <a class="action" href={p.booking}>Book a call</a>
+  </div>}
+ </div>
+</section>
+<style>
+ input,textarea{display:block;margin-top:8px;border:1px solid #333;background:#090909;padding:14px;width:100%;border-radius:12px}
+ button:disabled{opacity:.5;cursor:wait}
+</style>
+<script>
+ const form=document.querySelector<HTMLFormElement>('#contact form');
+ if(form)form.onsubmit=async event=>{
+   event.preventDefault();
+   const fields=new FormData(form);
+   const message=String(fields.get('message')).trim();
+   const status=form.querySelector('p')!;
+   status.hidden=false;
+   if(!message){status.textContent='Please enter a message.';return}
+   if(form.action.startsWith('mailto:')){
+     const body=message+'\n\nReply to '+fields.get('email');
+     location.href=form.action+'?subject=Portfolio%20enquiry&body='+encodeURIComponent(body);
+     status.textContent='Send the draft from your email app to finish.';
+     return;
+   }
+   const button=form.querySelector('button')!;
+   button.disabled=true;
+   status.textContent='Sending…';
+   try{
+     const result=await fetch(form.action,{method:'POST',body:fields,headers:{Accept:'application/json'}});
+     if(!result.ok)throw Error();
+     form.reset();status.textContent='Thanks for getting in touch. Your message was sent.';
+   }catch{status.textContent='Could not send your message. Please try again.'}
+   finally{button.disabled=false}
+ };
+</script>
