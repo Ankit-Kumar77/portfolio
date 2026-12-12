@@ -1,0 +1,18 @@
+---
+import { metadata } from '../data/posts';
+import type { CollectionEntry } from 'astro:content';
+interface Props { posts: CollectionEntry<'posts'>[] }
+const { posts } = Astro.props;
+---
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+ {posts.map(post=><a href={'/blog/'+post.id+'/'} class="panel">
+  {post.data.cover && <img src={post.data.cover} loading="lazy" alt="" class="w-full aspect-video object-cover"/>}
+  <div class="p-6 flex flex-col gap-4 flex-1">
+   <div class="flex flex-wrap gap-2">{post.data.tags.map(tag=><span class="tag">{tag}</span>)}</div>
+   <h3>{post.data.title}</h3>
+   <p>{post.data.description}</p>
+   <span class="meta mt-auto">{metadata(post)}</span>
+  </div>
+ </a>)}
+</div>
+<style>.panel{padding:0;display:flex;flex-direction:column;overflow:hidden}.panel:hover{border-color:#555;background:#191919}</style>

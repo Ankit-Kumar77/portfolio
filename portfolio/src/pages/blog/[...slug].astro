@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Posts from '../../components/Posts.astro';
+import { published, metadata } from '../../data/posts';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const posts = await published();
+  return posts.map(post=>({
+    params:{slug:post.id},
+    props:{post,related:posts.filter(other=>other.id!==post.id).slice(0,3)}
+  }));
+}
+const { post, related } = Astro.props;
+const { Content } = await render(post);
+---
+<Layout title={post.data.title} description={post.data.description}>
+ <div class="page wrap pb-24">
+  <article>
+   <a href="/blog/" class="meta muted-link">Back to blog</a>
+   <div class="flex flex-wrap gap-2 mt-12">{post.data.tags.map(tag=><span class="tag">{tag}</span>)}</div>
+   <h1>{post.data.title}</h1>
+   <p class="text-xl">{post.data.description}</p>
+   <div class="flex flex-wrap items-center gap-3 my-8">
+    {profile.portrait && <img class="size-10 rounded-full" src={profile.portrait} alt=""/>}
+    <a href="/about/">{profile.name}</a><span class="meta">{metadata(post)}</span>
+   </div>
+   {post.data.cover && <img src={post.data.cover} alt="" class="rounded-2xl w-full"/>}
+   <div class="prose"><Content/></div>
+  </article>
+  {related.length>0 && <section class="mt-20"><h2>More posts</h2><Posts posts={related}/></section>}
+ </div>
+</Layout>
+<style>
+ article{margin:auto;max-width:740px}
+ .prose{font-size:1.1rem;line-height:1.8;overflow-wrap:anywhere;color:#ddd}
+ .prose :global(p){color:inherit;margin:1.3em 0}
+ .prose :global(h2){font-size:2rem;margin:1.8em 0 .6em}
+ .prose :global(a){text-decoration:underline;color:white}
+ .prose :global(pre){overflow:auto;padding:1rem;border-radius:12px}
+ .prose :global(ul),.prose :global(ol){list-style:revert;padding-left:1.6em}
+ .prose :global(blockquote){border-left:2px solid #666;padding-left:1em}
+</style>
