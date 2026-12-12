@@ -1,0 +1,55 @@
+---
+import { Menu, X } from '@lucide/astro';
+import { profile as p } from '../data/profile';
+import '../styles/global.css';
+const { title, description = p.introduction } = Astro.props;
+const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],['Skills','/#skills'],['Blog','/blog/'],['Contact','/#contact']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#090909"/>
+  <title>{title} | {p.name}</title>
+  <meta name="description" content={description}/>
+  <meta property="og:title" content={title + ' | ' + p.name}/>
+  <meta property="og:description" content={description}/>
+  <link rel="icon" href="/mark.svg"/>
+  {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>}
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="mark" href="/" aria-label={p.name + ' home'}>{p.name[0]}</a>
+    <button id="menu" aria-label="Toggle menu" aria-expanded="false" aria-controls="links"><Menu size={20}/><X size={20}/></button>
+    <nav id="links" aria-label="Main">
+      {links.map(([label,path])=><a href={path}>{label}</a>)}
+      {p.resume && <a class="resume" href={p.resume}>Résumé</a>}
+    </nav>
+    <a class="status" href="/#contact"><i></i>{p.available ? 'Available' : 'Get in touch'}</a>
+  </header>
+  <main id="content"><slot/></main>
+  <footer class="wrap">
+    <div class="flex flex-wrap justify-between gap-5"><a href="/">{p.name}</a>
+      <div class="flex flex-wrap gap-5"><a href="/about/">About</a><a href="/blog/">Blog</a><a href={p.github}>GitHub</a>{p.resume && <a href={p.resume}>Résumé</a>}</div>
+    </div>
+    <strong aria-hidden="true">{p.name}</strong>
+    <div class="flex justify-between"><span>© {new Date().getFullYear()} {p.name}</span><a href="#content">Back to top</a></div>
+  </footer>
+  <script>
+    const menu = document.getElementById('menu')!;
+    const header = document.querySelector('header')!;
+    const toggle = (open:boolean) => menu.setAttribute('aria-expanded',String(open));
+    menu.onclick = () => toggle(menu.getAttribute('aria-expanded') !== 'true');
+    document.addEventListener('click',event=>{
+      const el = event.target as Element;
+      if (!header.contains(el) || el.closest('a')) toggle(false);
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){toggle(false);menu.focus()}
+    });
+    header.addEventListener('focusout',e=>{if(!header.contains(e.relatedTarget as Node))toggle(false)});
+  </script>
+</body>
+</html>

@@ -1,8 +1,22 @@
 ---
-const name = 'Ankit Kumar';
+import Layout from '../layouts/Layout.astro';
+import { profile as p } from '../data/profile';
+import { Mail } from '@lucide/astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>{name}</title></head>
-  <body><h1>{name}</h1></body>
-</html>
+<Layout title={p.title}>
+  <section id="hero">
+    <div>
+      <div class="eyebrow">&gt; Hello, World!</div>
+      <h1>{p.name}<br/>{p.title}</h1>
+      <div class="role">$ <span data-roles={JSON.stringify(p.roles)}>{p.roles[0]}</span></div>
+      <a href="#contact" class="action"><Mail size={17}/>Contact</a>
+    </div>
+  </section>
+</Layout>
+<style>
+ #hero{display:grid;place-items:center;min-height:100svh;text-align:center;padding:116px 16px 92px;position:relative;isolation:isolate}
+ #hero .eyebrow{font-size:.95rem;color:white;letter-spacing:.12em}
+ h1{font-size:clamp(2.65rem,7.55vw,7.5rem);line-height:1.15;letter-spacing:-.066em;margin:22px 0 36px}
+ .role{font:400 clamp(1rem,1.9vw,1.5rem)/1.5 var(--mono);margin-bottom:46px}
+ .role span{color:#aaa}
+</style>
