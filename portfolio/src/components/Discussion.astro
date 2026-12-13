@@ -1,0 +1,71 @@
+---
+import { ThumbsUp, Heart, Lightbulb, PartyPopper } from '@lucide/astro';
+const choices = [
+ {id:'helpful', label:'Helpful', Icon:ThumbsUp},
+ {id:'love', label:'Love', Icon:Heart},
+ {id:'insightful', label:'Insightful', Icon:Lightbulb},
+ {id:'celebrate', label:'Celebrate', Icon:PartyPopper}
+];
+---
+<section id="discussion" aria-label="Reader discussion" hidden>
+ <div class="eyebrow">// Reactions</div>
+ <div class="choices" role="group" aria-label="Choose a reaction or press again to remove it">
+  {choices.map(({id,label,Icon})=>(
+   <button type="button" data-choice={id} aria-pressed="false" disabled>
+    <Icon size={18} aria-hidden="true" /> {label} <span>0</span>
+   </button>
+  ))}
+ </div>
+ <p role="status" id="reaction-status"></p>
+ <h2>Comments <span id="comment-count"></span></h2>
+ <form id="reader-comment" class="panel">
+  <label>Your comment
+   <textarea name="message" rows="4" required maxlength="1200" placeholder="Share a thought or ask a question…"></textarea>
+  </label>
+  <label>Name <span>(optional)</span>
+   <input name="name" autocomplete="nickname" maxlength="50" placeholder="Anonymous" />
+  </label>
+  <input hidden tabindex="-1" name="website" autocomplete="off" aria-hidden="true" />
+  <div class="submit-row">
+   <button class="action" type="submit">Submit comment</button>
+   <p>No sign-in needed. Comments appear after review.</p>
+  </div>
+  <p role="status" id="comment-status"></p>
+ </form>
+ <div id="comment-list"></div>
+ <p role="status" id="thread-status"></p>
+ <button class="action" id="more-comments" hidden>Load older comments</button>
+</section>
+<script>
+ import '../scripts/discussion';
+</script>
+<style>
+ #discussion{max-width:740px;margin:64px auto 80px;border-top:1px solid var(--line);padding-top:32px}
+ #discussion[hidden],#discussion [hidden]{display:none}
+ .choices,.submit-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ .choices{margin-top:16px}
+ .choices button{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 16px;min-height:46px;border-radius:24px;border:1px solid #444;font-size:.9rem}
+ .choices span{font: .82rem var(--mono);color:#bbb}
+ .choices button:hover,.choices button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+ .choices button[aria-pressed=true]{background:#11271b}
+ button:disabled{opacity:.6;cursor:progress}
+ h2{font-size:clamp(1.8rem,4vw,2.4rem);margin:44px 0 20px}
+ #comment-count{color:var(--green);font:1.1rem var(--mono);vertical-align:middle}
+ form.panel{padding:clamp(16px,4vw,28px)}
+ label{display:block;font-size:.93rem;margin-bottom:18px}
+ label span,.submit-row p{color:#aaa;font-size:.87rem}
+ .submit-row p{flex:1 1 240px}
+ .submit-row button{background:#fafafa;color:#090909}
+ .submit-row button:hover{background:#bdf8ce}
+ input,textarea{display:block;width:100%;background:#090909;border:1px solid #393939;border-radius:12px;font:1rem/1.5 'Inter Variable',sans-serif;padding:12px;margin-top:8px}
+ [role=status]:not(:empty){margin-top:16px;font-size:.93rem;color:#b6eaca}
+ [role=status]:global(.error){color:#ffb6ad}
+ #comment-list :global(article){border-bottom:1px solid var(--line);padding:26px 0;overflow-wrap:anywhere}
+ #comment-list :global(time){display:block;color:#aaa;font:.8rem var(--mono);margin:4px 0 12px}
+ #comment-list :global(p){white-space:pre-wrap;color:#ddd}
+ #more-comments{margin-top:22px}
+ @media(max-width:620px){
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .choices button{padding:0 4px;font-size:.84rem;gap:5px}
+ }
+</style>

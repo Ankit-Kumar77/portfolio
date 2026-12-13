@@ -1,0 +1,94 @@
+import {unstable_dev} from 'wrangler';
+import assert from 'node:assert/strict';
+const key=crypto.randomUUID();
+const mf=await unstable_dev('dist/server/index.js',{config:'wrangler.jsonc',local:true,host:'127.0.0.1',ip:'127.0.0.1',port:58908,logLevel:'error',vars:{ADMIN_KEY:key},experimental:{disableExperimentalWarning:true,disableDevRegistry:true,testMode:true},persist:false});
+const origin='http://127.0.0.1:'+mf.port;
+const send=(path,options)=>fetch(origin+path,options);
+try{
+  assert.match(await (await send('/')).text(),/action="\/api\/contact"/);
+  assert.match(await (await send('/admin/')).text(),/Owner key/);
+  assert.equal((await send('/api/admin/session')).status,401);
+  const page=await send('/admin/');
+  assert.equal(page.headers.get('Referrer-Policy'),'same-origin');
+  for(const source of ['null','https://different.example']){
+   const blocked=await send('/admin/login',{method:'POST',headers:{Origin:source},body:new URLSearchParams({key}),redirect:'manual'});
+   assert.equal(blocked.status,403);
+   assert.equal(blocked.headers.get('set-cookie'),null);
+  }
+  const invalid=await send('/admin/login',{method:'POST',headers:{Origin:origin},body:new URLSearchParams({key:'wrong'}),redirect:'manual'});
+  assert.equal(invalid.status,401);
+  console.log('Sign-in policy, blocked origins and invalid key passed.');
+
+  const login=await send('/admin/login',{method:'POST',headers:{Origin:origin},body:new URLSearchParams({key}),redirect:'manual'});
+  assert.equal(login.status,303);
+  const headers={Cookie:login.headers.get('set-cookie').split(';')[0],Origin:origin,'X-Portfolio':'1'};
+  const article={title:'Local check',body:'**private**',tags:'testing',description:'hello',published:false};
+  const save=async(p)=>send('/api/admin/posts/local-check',{method:'PUT',headers,body:JSON.stringify(p)});
+  const draft=await save(article);assert.equal(draft.status,200);article.version=(await draft.json()).version;
+  assert.equal((await send('/blog/local-check/')).status,404);
+  assert.equal((await save({...article,version:''})).status,409);
+  const pub=await save({...article,published:true});assert.equal(pub.status,200);
+  for(const path of ['/blog/','/blog/local-check/','/rss.xml','/sitemap-0.xml'])assert.match(await (await send(path)).text(),/local-check/);
+  console.log('Private draft, edit conflict, article, blog, feed and sitemap passed.');
+
+  const published=await pub.json();
+  const html=await (await send('/blog/local-check/')).text();
+  assert.match(html,/id="discussion"/);
+  assert.match(html,/id="reader-comment"/);
+  assert.doesNotMatch(html,/id="blog-index"/);
+  assert.equal((html.match(/data-choice=/g)||[]).length,4);
+  const thread='/api/discussion/local-check';
+  const reader={'X-Portfolio-Reader':crypto.randomUUID(),'X-Portfolio':'1',Origin:origin,'Content-Type':'application/json'};
+  const submit=body=>send(thread,{method:'POST',headers:reader,body:JSON.stringify(body)});
+  const readThread=async()=>await (await send(thread,{headers:reader})).json();
+  const review='/api/admin/comments';
+  assert.equal((await send(review)).status,401);
+  assert.match(await (await send('/admin/',{headers})).text(),/id="moderation"/);
+  assert.equal((await submit({kind:'comment',message:' '})).status,400);
+  const comment={kind:'comment',name:'',message:'<b>Hello</b> & thanks!'};
+  assert.equal((await submit(comment)).status,200);
+  assert.equal((await submit(comment)).status,409);
+  assert.equal((await readThread()).total,0);
+  const queue=await (await send(review,{headers})).json();
+  assert.equal(queue.pending,1);
+  const entry=review+'/'+queue.comments[0].id;
+  assert.equal((await send(entry,{method:'PUT',headers:reader})).status,401);
+  assert.equal((await send(entry,{method:'PUT',headers})).status,200);
+  assert.equal((await readThread()).comments[0].name,'Anonymous');
+  assert.equal((await readThread()).comments[0].message,comment.message);
+  assert.equal((await send(entry,{method:'DELETE',headers})).status,200);
+  assert.equal((await readThread()).total,0);
+  assert.equal((await submit(comment)).status,200);
+  const react=choice=>submit({kind:'reaction',choice});
+  assert.equal((await react('bad')).status,400);
+  await react('love');await react('love');
+  assert.equal((await readThread()).counts.love,1);
+  await react('helpful');
+  assert.equal((await readThread()).counts.love,0);
+  assert.equal((await readThread()).selected,'helpful');
+  await react(null);
+  assert.equal((await readThread()).selected,null);
+  await react('celebrate');
+  console.log('Owner review, comment approval and deletion, duplicate checks and reaction changes passed.');
+
+  const edit=await save({...article,published:true,title:'Revised title',version:published.version});
+  assert.equal(edit.status,200);
+  const revised=await edit.json();
+  const remove=(version,auth=headers)=>send('/api/admin/posts/local-check',{method:'DELETE',headers:auth,body:JSON.stringify({version})});
+  assert.equal((await remove(revised.version,{Origin:origin,'X-Portfolio':'1'})).status,401);
+  assert.equal((await remove(published.version)).status,409);
+  assert.match(await (await send('/blog/local-check/')).text(),/Revised title/);
+  assert.equal((await remove(revised.version)).status,200);
+  assert.equal((await send('/blog/local-check/')).status,404);
+  for(const path of ['/blog/','/rss.xml','/sitemap-0.xml'])assert.doesNotMatch(await (await send(path)).text(),/local-check/);
+  console.log('Edit, unauthorized and stale delete, deletion and feed cleanup passed.');
+
+  assert.equal((await send(thread)).status,404);
+  assert.equal((await (await send(review,{headers})).json()).pending,0);
+  const recreated=await save({...article,version:''});
+  assert.equal(recreated.status,200);
+  assert.equal((await submit(comment)).status,404);
+  await save({...article,published:true,version:(await recreated.json()).version});
+  assert.equal((await readThread()).counts.celebrate,0);
+  console.log('Draft privacy and post deletion cleanup passed.');
+}finally{await mf.stop()}

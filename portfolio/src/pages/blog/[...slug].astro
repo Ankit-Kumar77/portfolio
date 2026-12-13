@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Posts from '../../components/Posts.astro';
+import Discussion from '../../components/Discussion.astro';
 import { published, metadata } from '../../data/posts';
 import { profile } from '../../data/profile';
 
@@ -29,6 +30,7 @@ const { Content } = await render(post);
    {post.data.cover && <img src={post.data.cover} alt="" class="rounded-2xl w-full"/>}
    <div class="prose"><Content/></div>
   </article>
+  <Discussion />
   {related.length>0 && <section class="mt-20"><h2>More posts</h2><Posts posts={related}/></section>}
  </div>
 </Layout>

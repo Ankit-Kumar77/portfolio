@@ -62,19 +62,19 @@ export async function renderBlog(html,bucket,slug,origin){
   const post=await read(bucket,'posts/'+slug);
   if(!post?.published)fail(404,'Post not found.');
   const related=all.filter(p=>p.slug!==slug).slice(0,3);
-  const article='<div class="page wrap pb-24"><article class="entry">'+
+  const article='<article class="entry">'+
     '<a href="/blog/" class="meta">Back to blog</a><h1>'+escape(post.title)+'</h1>'+
     '<p class="text-xl">'+escape(post.description)+'</p>'+
     '<div class="meta my-8">Ankit Kumar · '+post.date.slice(0,10)+' · '+post.minutes+' min read</div>'+
     post.tags.map(t=>'<span class="tag mr-2">'+escape(t)+'</span>').join('')+
     (post.cover?'<img class="rounded-xl my-8" alt="" src="'+escape(post.cover)+'">':'')+
-    '<div class="writing">'+md.render(post.body)+'</div></article>'+
-    (related.length?'<h2>More posts</h2>'+cards(related):'')+'</div>';
+    '<div class="writing">'+md.render(post.body)+'</div></article>';
   return html.replace(/<title>.*?<\/title>/,()=>'<title>'+escape(post.title)+' | Ankit Kumar</title>')
     .replace(/<meta (?:name="description"|property="og:(?:title|description)")[^>]*>/g,'')
     .replace(/<link rel="canonical"[^>]*>/g,'')
     .replace('</head>',()=>'<meta name="description" content="'+escape(post.description)+'"><meta property="og:title" content="'+escape(post.title)+'"><link rel="canonical" href="'+escape(origin)+'/blog/'+slug+'/"></head>')
-    .replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>'<main id="content">'+article+'</main>');
+    .replace('<div id="related-posts"></div>',()=>related.length?'<h2>More posts</h2>'+cards(related):'')
+    .replace(/<section id="blog-index"[^>]*>[\s\S]*?<\/section>/,()=>article);
 }
 
 export function addFeed(xml,posts,origin){
