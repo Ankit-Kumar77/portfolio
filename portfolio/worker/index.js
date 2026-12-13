@@ -43,11 +43,11 @@ async function serve(request,env){
   const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
   const headers={...noStore,'Content-Type':type};
   if(/^\/blog(?:\/index\.html|\/)?$/.test(path)||(!existing&&slug)){
-    const html=await renderBlog(new TextDecoder().decode(bytes),env.BUCKET,slug,url.origin);
+    const html=await renderBlog(new TextDecoder().decode(bytes),env.BUCKET,slug,SITE_ORIGIN);
     return new Response(applyProfile(html,await settings(env.BUCKET)),{headers});
   }
   if(path==='/rss.xml'||path==='/sitemap-0.xml'){
-    const xml=addFeed(new TextDecoder().decode(bytes),await live(env.BUCKET),url.origin);
+    const xml=addFeed(new TextDecoder().decode(bytes),await live(env.BUCKET),SITE_ORIGIN);
     return new Response(xml,{headers});
   }
   if(admin)headers['X-Robots-Tag']='noindex, nofollow';

@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, readdir, mkdir, copyFile } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { origin } from '../site.mjs';
 
 // Serve the small Astro build through the same Worker as the editor.
 const types = {
@@ -20,7 +21,7 @@ for (const entry of await readdir('dist',{recursive:true,withFileTypes:true})) {
 await build({
   entryPoints:['worker/index.js'],bundle:true,format:'esm',platform:'browser',
   target:'es2022',outfile:'dist/server/index.js',minify:true,
-  define:{SITE_ASSETS:JSON.stringify(assets)}
+  define:{SITE_ASSETS:JSON.stringify(assets),SITE_ORIGIN:JSON.stringify(origin)}
 });
 await mkdir('dist/.openai',{recursive:true});
 await copyFile('.openai/hosting.json','dist/.openai/hosting.json');
