@@ -14,9 +14,20 @@ import '../styles/admin.css';
    <div class="tools">
     <button id="new" class="action primary">New post</button>
     <a href="/blog/" class="action">View blog</a>
+    <button class="action" id="comments" aria-controls="moderation">Comments<span id="pending-count"></span></button>
     <button class="action" id="mail">Inbox</button>
     <button class="action" id="settings">Profile</button>
    </div>
+   <section hidden id="moderation" class="panel mb-8">
+    <h3>Reader comments</h3>
+    <div class="tools">
+     <button class="action" id="pending" aria-pressed="true">Pending review</button>
+     <button class="action" id="approved" aria-pressed="false">Approved</button>
+    </div>
+    <p id="review-status" role="status"></p>
+    <div id="reviews"></div>
+    <button class="action" hidden id="older">Load older comments</button>
+   </section>
    <section hidden id="messages" class="panel mb-8"><h3>Inbox</h3><div id="received"></div></section>
    <form hidden id="profile" class="panel mb-8">
     <h3>Public profile</h3>

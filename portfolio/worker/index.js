@@ -2,6 +2,7 @@ import {fail} from './storage.js';
 import {access} from './login.js';
 import {editor,renderBlog,live,addFeed,preview} from './posts.js';
 import {receive,inbox,settings,update,applyProfile} from './contact.js';
+import {discussion,moderate} from './discussion.js';
 
 const assets=SITE_ASSETS;
 const noStore={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -19,6 +20,10 @@ async function serve(request,env){
     if(challenge)return challenge;
   }
   if(path==='/api/admin/session' && get)return json({owner:true});
+  if(path==='/api/admin/comments'||path.startsWith('/api/admin/comments/'))
+    return json(moderate(request,env.BUCKET.sql,url));
+  const thread=path.match(/^\/api\/discussion\/([a-z0-9-]{1,96})$/);
+  if(thread)return json(await discussion(request,env.BUCKET.sql,thread[1],assets,url));
   if(path==='/api/contact' && request.method==='POST')return json(await receive(request,env.BUCKET));
   if(path==='/api/admin/inbox' && get)return json(await inbox(env.BUCKET));
   if(path==='/api/admin/settings'){

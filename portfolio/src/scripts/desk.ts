@@ -108,12 +108,13 @@ byId('draft').onclick=()=>submitPost(false);
 byId('delete-post').onclick=async()=>{
  if(busy||!current)return;
  const {title,slug,version}=current;
- if(!confirm('Permanently delete “'+title+'” and any unsaved edits? This cannot be undone.'))return;
+ if(!confirm('Permanently delete “'+title+'”, its comments, reactions and any unsaved edits? This cannot be undone.'))return;
  lock(true);
  try{
    await api('posts/'+slug,'DELETE',{version});
    load();
    notice(saved,'Post deleted.');
+   void refreshComments();
    await refresh();
  }catch(e){notice(saved,(e as Error).message,true)}
  finally{lock(false)}
@@ -135,6 +136,7 @@ async function init(){
    await refresh();
    feedback.textContent='Only you can see drafts. Publishing makes a post visible to everyone with access to this site.';
    byId('workspace').hidden=false;
+   void refreshComments();
  }catch(e){notice(feedback,(e as Error).message,true)}
 }
 init();
@@ -154,6 +156,7 @@ function fillSettings(data:Record<string,string>){
  }
 }
 byId('settings').onclick=async()=>{
+ moderation.hidden=true;
  messages.hidden=true;
  if(!profile.hidden){profile.hidden=true;return}
  try{
@@ -176,6 +179,7 @@ profile.onsubmit=async event=>{
  finally{btn.disabled=false}
 };
 byId('mail').onclick=async()=>{
+ moderation.hidden=true;
  profile.hidden=true;
  if(!messages.hidden){messages.hidden=true;return}
  const container=byId('received');
@@ -195,4 +199,87 @@ byId('mail').onclick=async()=>{
    }
  }catch(e){notice(container,(e as Error).message,true)}
 };
+
+type Review={id:number;slug:string;name:string;message:string;created:string};
+const moderation=byId('moderation');
+const reviews=byId('reviews');
+const reviewStatus=byId('review-status');
+const older=byId<HTMLButtonElement>('older');
+let reviewFilter='pending',reviewRequest=0;
+function showCount(count:number){
+ byId('pending-count').textContent=count?' ('+count+')':'';
+}
+function renderReview(row:Review){
+ const item=document.createElement('article');
+ const post=document.createElement('a');
+ post.href='/blog/'+row.slug+'/#discussion';
+ post.target='_blank';
+ post.rel='noopener';
+ post.textContent=row.slug;
+ post.className='underline';
+ const text=document.createElement('p');
+ text.textContent=row.message;
+ const actions=document.createElement('div');
+ actions.className='tools';
+ item.append(row.name+' on ',post,' · '+new Date(row.created).toLocaleString(),text,actions);
+ function action(approve:boolean){
+   const button=document.createElement('button');
+   button.className='action '+(approve?'primary':'danger');
+   button.textContent=approve?'Approve':'Delete comment';
+   button.onclick=async()=>{
+     if(!approve&&!confirm('Permanently delete this comment?'))return;
+     const buttons=actions.querySelectorAll('button');
+     buttons.forEach(b=>b.disabled=true);
+     try{
+       await api('comments/'+row.id,approve?'PUT':'DELETE');
+       item.remove();
+       notice(reviewStatus,approve?'Comment approved.':'Comment deleted.');
+       if(!reviews.childElementCount)await refreshComments();
+       else await countPending();
+     }catch(e){notice(reviewStatus,(e as Error).message,true)}
+     finally{buttons.forEach(b=>b.disabled=false)}
+   };
+   actions.append(button);
+ }
+ if(reviewFilter==='pending')action(true);
+ action(false);
+ reviews.append(item);
+}
+async function countPending(){
+ const data=await api('comments?count=1');
+ showCount(data.pending);
+}
+async function refreshComments(before?:number){
+ const request=++reviewRequest;
+ try{
+   if(moderation.hidden){await countPending();return}
+   if(!before)reviews.replaceChildren();
+   older.hidden=true;
+   notice(reviewStatus,'Loading comments…');
+   const data=await api('comments?status='+reviewFilter+(before?'&before='+before:''));
+   if(request!==reviewRequest)return;
+   showCount(data.pending);
+   for(const row of data.comments)renderReview(row);
+   notice(reviewStatus,reviews.childElementCount?'':reviewFilter==='pending'?'No comments awaiting review.':'No approved comments yet.');
+   older.hidden=!data.next;
+   older.onclick=()=>refreshComments(data.next);
+ }catch(e){
+   if(request!==reviewRequest)return;
+   if(before)older.hidden=false;
+   notice(reviewStatus,(e as Error).message,true);
+ }
+}
+byId('comments').onclick=()=>{
+ messages.hidden=true;
+ profile.hidden=true;
+ moderation.hidden=!moderation.hidden;
+ if(!moderation.hidden)void refreshComments();
+};
+for(const filter of ['pending','approved']){
+ byId(filter).onclick=()=>{
+   reviewFilter=filter;
+   for(const button of ['pending','approved'])byId(button).setAttribute('aria-pressed',String(button===filter));
+   void refreshComments();
+ };
+}
 

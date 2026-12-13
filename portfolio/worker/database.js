@@ -9,6 +9,16 @@ export class Database {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS chunks (
       key TEXT, part INTEGER, body BLOB NOT NULL, PRIMARY KEY (key, part)
     )`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, name TEXT NOT NULL,
+      message TEXT NOT NULL, created TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0
+    )`);
+    this.sql.exec('CREATE INDEX IF NOT EXISTS thread ON comments(slug,approved,id)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS moderation ON comments(approved,id)');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS reactions (
+      slug TEXT NOT NULL, reader TEXT NOT NULL, choice TEXT NOT NULL, PRIMARY KEY(slug,reader)
+    )`);
+    this.sql.exec('CREATE INDEX IF NOT EXISTS totals ON reactions(slug,choice)');
   }
 
   get(key) {
@@ -52,6 +62,11 @@ export class Database {
         ? this.sql.exec('DELETE FROM entries WHERE key=? AND version=?',key,version)
         : this.sql.exec('DELETE FROM entries WHERE key=?',key);
       if(!result.rowsWritten)return false;
+      if(key.startsWith('posts/')){
+        const slug=key.slice('posts/'.length);
+        this.sql.exec('DELETE FROM comments WHERE slug=?',slug);
+        this.sql.exec('DELETE FROM reactions WHERE slug=?',slug);
+      }
       this.sql.exec('DELETE FROM chunks WHERE key=?',key);
       return true;
     });
