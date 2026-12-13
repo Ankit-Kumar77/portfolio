@@ -2,7 +2,7 @@
 import { profile as p } from '../data/profile';
 import Coffee from '@lucide/astro/icons/coffee';
 import Send from '@lucide/astro/icons/send';
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || (!p.email && process.env.npm_lifecycle_event==='build:site' ? '/api/contact' : '');
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || (!p.email && process.env.npm_lifecycle_event==='build:cloudflare' ? '/api/contact' : '');
 ---
 <section id="contact" class="wrap block-section">
  <div class="eyebrow">// Contact</div>
