@@ -76,10 +76,6 @@ The [Cloudflare configuration](portfolio/wrangler.jsonc) defines the Worker, sta
 
 For a fresh installation, provision the `ADMIN_KEY` Worker secret after deploying. On Windows, run `.\scripts\owner-key.ps1 -Action Provision` from `portfolio`. It generates a random key on the first run and reuses the existing encrypted backup on subsequent runs. On other systems, use `npx wrangler secret put ADMIN_KEY` with a password manager generated, high-entropy printable ASCII key (32 to 128 characters). Changing the secret invalidates all sessions. The login fails closed if the secret is absent.
 
-### Previous Sites deployment
-
-The earlier Sites version uses `npm run build:site`, a private `.openai/hosting.json`, R2 and trusted ChatGPT identity headers. Use that build only on Sites. Its content is separate from Cloudflare’s writing desk. Publishing there will not sync to the new Worker.
-
 The standalone Astro development server and static builds show file-based content only. They do not provide hosted sign-in, storage or the inbox.
 
 ## Credits

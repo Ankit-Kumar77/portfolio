@@ -6,8 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "build:site": "astro build && node scripts/bundle.mjs",
-    "build:cloudflare": "astro build && node scripts/bundle.mjs --cloudflare",
+    "build:cloudflare": "astro build && node scripts/bundle.mjs",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {

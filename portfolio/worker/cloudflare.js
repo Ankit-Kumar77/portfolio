@@ -1,12 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
-import { handler } from './index.js';
+import { handleRequest } from './index.js';
 import { Database } from './database.js';
-import { access, login, logout } from './login.js';
+import { login, logout } from './login.js';
 
 // All public requests reach this handler through a single private binding.
 // Never trust identity headers supplied by clients on either public hostname.
-const serve=handler(access);
-
 export class PortfolioStore extends DurableObject {
   constructor(ctx,env) {
     super(ctx,env);
@@ -16,7 +14,7 @@ export class PortfolioStore extends DurableObject {
     const path=new URL(request.url).pathname;
     if(path==='/admin/login')return login(request,this.env);
     if(path==='/admin/logout')return logout(request);
-    return serve(request,{BUCKET:this.bucket,ADMIN_KEY:this.env.ADMIN_KEY});
+    return handleRequest(request,{BUCKET:this.bucket,ADMIN_KEY:this.env.ADMIN_KEY});
   }
 }
 

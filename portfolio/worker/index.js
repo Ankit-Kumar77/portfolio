@@ -1,4 +1,5 @@
-import {authorize,fail} from './storage.js';
+import {fail} from './storage.js';
+import {access} from './login.js';
 import {editor,renderBlog,live,addFeed,preview} from './posts.js';
 import {receive,inbox,settings,update,applyProfile} from './contact.js';
 
@@ -6,14 +7,7 @@ const assets=SITE_ASSETS;
 const noStore={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=value=>Response.json(value,{headers:noStore});
 
-async function sitesAccess(request,env){
-  const url=new URL(request.url);
-  if(!request.headers.get('oai-authenticated-user-id') && !url.pathname.startsWith('/api/'))
-    return Response.redirect(url.origin+'/signin-with-chatgpt?return_to=%2Fadmin%2F',302);
-  await authorize(request,env);
-}
-
-async function serve(request,env,access){
+async function serve(request,env){
   const url=new URL(request.url);
   const path=url.pathname;
   const get=request.method==='GET'||request.method==='HEAD';
@@ -65,16 +59,12 @@ async function serve(request,env,access){
   return new Response(bytes,{headers});
 }
 
-export function handler(access) {
-  return async (request,env)=>{
-    try{return await serve(request,env,access)}
-    catch(error){
-      if(error instanceof Response)return error;
-      console.error('Portfolio request failed',error.name,error.message);
-      return Response.json({error:'Unable to complete this request. Please try again.'},{status:500,headers:noStore});
-    }
-  };
+export async function handleRequest(request,env) {
+  try{return await serve(request,env)}
+  catch(error){
+    if(error instanceof Response)return error;
+    console.error('Portfolio request failed',error.name,error.message);
+    return Response.json({error:'Unable to complete this request. Please try again.'},{status:500,headers:noStore});
+  }
 }
-
-export default {fetch:handler(sitesAccess)};
 
