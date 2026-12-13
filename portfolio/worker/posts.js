@@ -11,6 +11,12 @@ export async function editor(request,bucket,path,assets) {
   if(!slugPattern.test(slug)||slug.length>96)fail(400,'Use lowercase letters, numbers and hyphens for the URL.');
   const key='posts/'+slug;
   if(request.method==='GET')return await read(bucket,key)??fail(404,'Post not found.');
+  if(request.method==='DELETE'){
+    const version=field((await request.json())?.version,64);
+    if(!bucket.delete(key,version))
+      fail(409,'This post changed or was deleted. Refresh and review it before deleting.');
+    return {deleted:true};
+  }
   if(request.method!=='PUT')fail(405,'Unsupported method.');
   if(assets['/blog/'+slug+'/index.html'])fail(409,'A Markdown file already uses this URL.');
   const input=await request.json();

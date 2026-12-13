@@ -1,4 +1,4 @@
-// The same conditional writes protect the editor on both hosting platforms.
+// Conditional writes prevent one device from overwriting edits from another.
 export class Database {
   constructor(storage) {
     this.storage=storage;
@@ -46,10 +46,14 @@ export class Database {
     return {objects:Array.from(rows,r=>({key:r.key,etag:r.version,customMetadata:{summary:r.summary}}))};
   }
 
-  delete(key) {
-    this.storage.transactionSync(()=>{
+  delete(key,version) {
+    return this.storage.transactionSync(()=>{
+      const result=version
+        ? this.sql.exec('DELETE FROM entries WHERE key=? AND version=?',key,version)
+        : this.sql.exec('DELETE FROM entries WHERE key=?',key);
+      if(!result.rowsWritten)return false;
       this.sql.exec('DELETE FROM chunks WHERE key=?',key);
-      this.sql.exec('DELETE FROM entries WHERE key=?',key);
+      return true;
     });
   }
 }

@@ -40,6 +40,7 @@ function load(post?:Post){
  byId('state').textContent=post?(post.published?'Published':'Draft'):'New draft';
  byId('draft').textContent=post?.published?'Move to drafts':'Save draft';
  byId('publish').textContent=post?.published?'Publish changes':'Publish';
+ byId('delete-post').hidden=!post;
  const view=byId<HTMLAnchorElement>('view');
  view.hidden=!post?.published;
  view.href='/blog/'+post?.slug+'/';
@@ -57,7 +58,11 @@ async function refresh(){
  if(!posts.length)items.textContent='Your saved posts will appear here.';
  for(const post of posts){
    const btn=document.createElement('button');
-   btn.textContent=post.title;
+   const edit=document.createElement('span');
+   edit.className='edit-label';
+   edit.textContent='Edit';
+   btn.append(edit,post.title);
+   btn.setAttribute('aria-label','Edit '+post.title);
    btn.setAttribute('aria-current',String(post.slug===current?.slug));
    const meta=document.createElement('small');
    meta.textContent=(post.published?'Published':'Draft')+' · '+new Date(post.updated).toLocaleDateString();
@@ -100,6 +105,19 @@ toggle.onclick=async()=>{
 form.onsubmit=event=>event.preventDefault();
 byId('publish').onclick=()=>submitPost(true);
 byId('draft').onclick=()=>submitPost(false);
+byId('delete-post').onclick=async()=>{
+ if(busy||!current)return;
+ const {title,slug,version}=current;
+ if(!confirm('Permanently delete “'+title+'” and any unsaved edits? This cannot be undone.'))return;
+ lock(true);
+ try{
+   await api('posts/'+slug,'DELETE',{version});
+   load();
+   notice(saved,'Post deleted.');
+   await refresh();
+ }catch(e){notice(saved,(e as Error).message,true)}
+ finally{lock(false)}
+};
 async function submitPost(published:boolean){
  if(busy || !form.reportValidity())return;
  if(!published&&current?.published&&!confirm('Remove this post from the blog and keep it as a draft?'))return;

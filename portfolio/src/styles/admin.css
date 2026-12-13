@@ -3,6 +3,10 @@
 #desk .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0}
 #desk .primary{background:white;color:black}
 #desk .primary:hover{background:#bdf8ce}
+#desk [hidden]{display:none}
+#desk .edit-label{float:right;margin:2px 0 4px 12px;color:var(--green);font:.78rem var(--mono)}
+#desk .danger{color:#ffb6ad;border-color:#76423e}
+#desk .danger:hover{color:white;background:#722f2a}
 #desk label{display:block;margin:18px 0;color:#ddd;font-size:.94rem}
 #desk :is(input,textarea){display:block;width:100%;min-width:0;background:#080808;border:1px solid #363636;padding:12px 14px;border-radius:10px;margin-top:8px;font:1rem/1.55 'Inter Variable',sans-serif}
 #desk textarea[name=body]{font-family:var(--mono)}
