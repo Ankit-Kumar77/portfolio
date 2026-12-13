@@ -6,7 +6,14 @@ const assets=SITE_ASSETS;
 const noStore={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=value=>Response.json(value,{headers:noStore});
 
-async function serve(request,env){
+async function sitesAccess(request,env){
+  const url=new URL(request.url);
+  if(!request.headers.get('oai-authenticated-user-id') && !url.pathname.startsWith('/api/'))
+    return Response.redirect(url.origin+'/signin-with-chatgpt?return_to=%2Fadmin%2F',302);
+  await authorize(request,env);
+}
+
+async function serve(request,env,access){
   const url=new URL(request.url);
   const path=url.pathname;
   const get=request.method==='GET'||request.method==='HEAD';
@@ -14,9 +21,8 @@ async function serve(request,env){
   if(!get && (request.headers.get('Origin')!==url.origin || request.headers.get('X-Portfolio')!=='1'))
     fail(403,'Please use the form on this site.');
   if(admin){
-    if(!request.headers.get('oai-authenticated-user-id') && !path.startsWith('/api/'))
-      return Response.redirect(url.origin+'/signin-with-chatgpt?return_to=%2Fadmin%2F',302);
-    await authorize(request,env);
+    const challenge=await access(request,env);
+    if(challenge)return challenge;
   }
   if(path==='/api/admin/session' && get)return json({owner:true});
   if(path==='/api/contact' && request.method==='POST')return json(await receive(request,env.BUCKET));
@@ -59,14 +65,16 @@ async function serve(request,env){
   return new Response(bytes,{headers});
 }
 
-export default {
-  async fetch(request,env){
-    try{return await serve(request,env)}
+export function handler(access) {
+  return async (request,env)=>{
+    try{return await serve(request,env,access)}
     catch(error){
       if(error instanceof Response)return error;
       console.error('Portfolio request failed',error.name,error.message);
       return Response.json({error:'Unable to complete this request. Please try again.'},{status:500,headers:noStore});
     }
-  }
-};
+  };
+}
+
+export default {fetch:handler(sitesAccess)};
 

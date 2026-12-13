@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "build:site": "astro build && node scripts/bundle.mjs"
+    "build:site": "astro build && node scripts/bundle.mjs",
+    "build:cloudflare": "astro build && node scripts/bundle.mjs --cloudflare",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -21,5 +23,8 @@
     "markdown-it": "^15.0.3",
     "node": "^24.24.0",
     "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
   }
 }

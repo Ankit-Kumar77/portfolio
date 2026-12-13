@@ -6,4 +6,7 @@ dist/
 *.log
 .DS_Store
 .openai/
+.wrangler/
+.dev.vars*
+.cloudflare/
 
