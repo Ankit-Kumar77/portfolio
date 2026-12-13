@@ -1,10 +1,10 @@
 export const skills = [
-  { group: "Observability", items: ["OpenTelemetry", "VictoriaMetrics", "Grafana"] },
-  { group: "Infrastructure", items: ["Ansible", "Docker Compose", "AWS", "macOS"] },
-  { group: "CI/CD", items: ["Jenkins", "Groovy", "Git", "GitHub"] },
-  { group: "Programming", items: ["Python", "Java", "TypeScript"] },
-  { group: "Web", items: ["Astro", "Tailwind CSS", "JavaScript"] },
-  { group: "Data", items: ["Jupyter", "Machine learning", "Data visualization"] },
+  { group: "Languages", items: ["Java", "Python", "JavaScript", "TypeScript"] },
+  { group: "Cloud & infrastructure", items: ["AWS", "Docker", "Cloudflare Workers"] },
+  { group: "Full-stack development", items: ["React", "Node.js", "PostgreSQL"] },
+  { group: "Machine learning", items: ["scikit-learn", "pandas", "NumPy"] },
+  { group: "DevOps & CI/CD", items: ["Git", "Jenkins", "Ansible"] },
+  { group: "Observability", items: ["Grafana", "OpenTelemetry", "VictoriaMetrics"] },
 ];
 
 type Project = {
