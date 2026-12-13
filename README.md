@@ -4,7 +4,15 @@ A DevOps and site reliability portfolio built with Astro, TypeScript and Tailwin
 
 ## Writing desk
 
-On the hosted site, open `/admin/` and sign in with the owner’s ChatGPT account. The footer also links to Admin.
+On Cloudflare, open [the writing desk](https://helloankit.tech/admin/) and sign in with the owner key. The footer also links to Admin. Sessions last up to 12 hours and are specific to each hostname. Sign out when you finish on a shared device.
+
+On the Windows account that provisioned the key, run the following in PowerShell from the repository root. This copies the owner key to the clipboard without printing it. Save it in your password manager for use on other devices and clear the clipboard.
+
+```powershell
+.\portfolio\scripts\owner-key.ps1
+```
+
+The backup in `%LOCALAPPDATA%\helloankit-portfolio\owner.dpapi` is encrypted for that Windows user. Keep a separate password manager copy before changing computers. Never commit a key or paste it into a chat.
 
 - Choose **New post**, enter a title, check the URL and write in Markdown. A summary, tags and an HTTPS cover image are optional.
 - **Save draft** stores the post privately in cloud storage. Reopen the post from the list on any device. Save before closing the page or switching devices.
@@ -12,7 +20,7 @@ On the hosted site, open `/admin/` and sign in with the owner’s ChatGPT accoun
 - **Publish changes** updates a live article. **Move to drafts** removes it from the blog and keeps an editable copy.
 - **Profile** accepts a portrait, résumé PDF and booking URL. **Inbox** shows the last 50 messages from the contact form.
 
-Dashboard content lives in the hosted bucket, separate from the public Git repository. Code commits and deployments are separate from publishing an article.
+The Cloudflare Worker stores dashboard content in a private SQLite-backed Durable Object named `portfolio`. The two hosts of this Worker share the same store. Posts, files and inbox messages live outside the public Git repository. Code commits and deployments are separate from publishing an article.
 
 ## Run locally
 
@@ -54,7 +62,23 @@ The hosted build uses its own inbox by default. To use an external form service,
 
 Use `portfolio` as the build root. Set `SITE_URL` to the deployed origin for feed links, canonical URLs and the sitemap.
 
-The hosted version uses `npm run build:site` and the Worker in `dist/server/index.js`. Sites supplies a private `.openai/hosting.json` with the site project ID, `"r2": "BUCKET"` and `"d1": null`. Configure `ADMIN_EMAIL` as a server secret matching the owner's ChatGPT account. The first verified owner visit pins the site-specific user ID. The Worker relies on the platform to authenticate the visitor and supply trusted identity headers. Only deploy it behind that authentication boundary.
+### Cloudflare Workers Free
+
+Run these commands inside `portfolio` after authorizing Wrangler for the Cloudflare account that owns the domain.
+
+```sh
+npm run build:cloudflare
+npx wrangler deploy --dry-run
+npm run deploy:cloudflare
+```
+
+The [Cloudflare configuration](portfolio/wrangler.jsonc) defines the Worker, static asset directory, and SQLite migration. Keep the binding, class name and object name stable across releases to preserve the data. Only fingerprinted assets bypass the Worker. The editor, feeds and public HTML are served by the Worker. If a free quota is exhausted, requests can fail until the quota resets.
+
+For a fresh installation, provision the `ADMIN_KEY` Worker secret after deploying. On Windows, run `.\scripts\owner-key.ps1 -Action Provision` from `portfolio`. It generates a random key on the first run and reuses the existing encrypted backup on subsequent runs. On other systems, use `npx wrangler secret put ADMIN_KEY` with a password manager generated, high-entropy printable ASCII key (32 to 128 characters). Changing the secret invalidates all sessions. The login fails closed if the secret is absent.
+
+### Previous Sites deployment
+
+The earlier Sites version uses `npm run build:site`, a private `.openai/hosting.json`, R2 and trusted ChatGPT identity headers. Use that build only on Sites. Its content is separate from Cloudflare’s writing desk. Publishing there will not sync to the new Worker.
 
 The standalone Astro development server and static builds show file-based content only. They do not provide hosted sign-in, storage or the inbox.
 
