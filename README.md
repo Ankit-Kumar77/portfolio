@@ -52,15 +52,22 @@ Put a portrait and résumé in `portfolio/public`, then set `portrait` to `/port
 1. Copy [template.md](portfolio/src/posts/template.md) to a file such as `portfolio/src/posts/my-first-post.md`. The file name becomes the article URL under `/blog/`.
 2. Fill in the title, description, date, tags and Markdown body. An optional `cover` points to an image such as `/images/cover.webp` in the public folder.
 3. Set `draft` to `false` to include it in the blog and RSS feed. Drafts committed to this public repository are still visible on GitHub.
-4. Commit the file and rebuild the site. The blog orders published articles by date and estimates reading time automatically.
+4. Commit the file and push to `main`. The blog orders published articles by date and estimates reading time automatically.
 
 ### Enable contact and booking
 
 The hosted build uses its own inbox by default. To use an external form service, set `PUBLIC_FORM_ENDPOINT` to a public endpoint that accepts form data. An email address in the static profile enables the visitor’s email app when no endpoint is set. Keep private keys out of public settings.
 
-### Deploy
+### Check the live revision
 
-Use `portfolio` as the build root. Set `SITE_URL` to the deployed origin for feed links, canonical URLs and the sitemap.
+The CI build adds the Git commit ID to the `X-Portfolio-Commit` header on public pages. Compare it with the latest commit in [main](https://github.com/Ankit-Kumar77/portfolio/commits/main). From Windows PowerShell, run
+
+```powershell
+git rev-parse HEAD
+(Invoke-WebRequest -UseBasicParsing https://helloankit.tech/).Headers['X-Portfolio-Commit']
+```
+
+Use `portfolio` as the build root. The production origin defaults to `https://helloankit.tech` for feed links, canonical URLs and the sitemap. Set `SITE_URL` to override it for a separate deployment.
 
 ### Cloudflare Workers Free
 

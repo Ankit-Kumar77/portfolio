@@ -42,6 +42,7 @@ async function serve(request,env){
   const [type,encoded]=file;
   const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
   const headers={...noStore,'Content-Type':type};
+  if(SITE_REVISION)headers['X-Portfolio-Commit']=SITE_REVISION;
   if(/^\/blog(?:\/index\.html|\/)?$/.test(path)||(!existing&&slug)){
     const html=await renderBlog(new TextDecoder().decode(bytes),env.BUCKET,slug,SITE_ORIGIN);
     return new Response(applyProfile(html,await settings(env.BUCKET)),{headers});

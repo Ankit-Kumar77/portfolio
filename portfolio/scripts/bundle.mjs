@@ -11,6 +11,8 @@ const types = {
   '.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon','.txt':'text/plain'
 };
 const assets = {};
+const commit=process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || '';
+const revision=/^[0-9a-f]{40}$/i.test(commit)?commit:'';
 for (const entry of await readdir('dist',{recursive:true,withFileTypes:true})) {
   if (!entry.isFile()) continue;
   const path = (await import('node:path')).relative('dist',entry.parentPath+'/'+entry.name).replaceAll('\\','/');
@@ -24,7 +26,11 @@ await build({
   entryPoints:['worker/cloudflare.js'],bundle:true,format:'esm',platform:'browser',
   external:['cloudflare:workers'],
   target:'es2022',outfile:'dist/server/index.js',minify:true,
-  define:{SITE_ASSETS:JSON.stringify(assets),SITE_ORIGIN:JSON.stringify(origin)}
+  define:{
+    SITE_ASSETS:JSON.stringify(assets),
+    SITE_ORIGIN:JSON.stringify(origin),
+    SITE_REVISION:JSON.stringify(revision)
+  }
 });
 // Only fingerprinted public assets may bypass the Worker.
 await cp('dist/_astro','dist/static/_astro',{recursive:true});
