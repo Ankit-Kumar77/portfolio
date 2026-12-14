@@ -3,6 +3,8 @@ import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
 import { profile as p } from '../data/profile';
 import '../styles/global.css';
+import '../styles/themes.css';
+import ScenePicker from '../components/ScenePicker.astro';
 import Atmosphere from '../components/Atmosphere.astro';
 import Player from '../components/Player.astro';
 const { title, description = p.introduction } = Astro.props;
@@ -14,6 +16,46 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="theme-color" content="#090909"/>
+  <script is:inline>
+   // Resolve the saved palette before first paint, including on direct article links.
+   (()=>{
+     const root=document.documentElement;
+     const system=matchMedia('(prefers-reduced-motion: reduce)');
+     const colors={midnight:'#090909',sunrise:'#fff5e7',monsoon:'#0a1823',cosmic:'#0e0b20'};
+     let mode='midnight',motion='full';
+     function apply(){
+       const hour=new Date().getHours();
+       const day=hour<6||hour>=22?'midnight':hour<17?'sunrise':'cosmic';
+       const scene=mode==='auto'?day:mode;
+       const reduced=system.matches||motion==='reduced'?'reduced':'full';
+       if(scene===root.dataset.scene && reduced===root.dataset.motion && mode===root.dataset.mode)return;
+       Object.assign(root.dataset,{scene,mode,motion:reduced});
+       document.querySelector('meta[name="theme-color"]').content=colors[scene];
+       document.dispatchEvent(new Event('atmospherechange'));
+     }
+     function read(){
+       try{
+         const saved=JSON.parse(localStorage.getItem('portfolio-sky')||'{}');
+         mode=saved.mode==='auto'||Object.hasOwn(colors,saved.mode)?saved.mode:'midnight';
+         motion=saved.motion==='reduced'?'reduced':'full';
+       }catch{}
+       apply();
+     }
+     document.addEventListener('set-atmosphere',({detail})=>{
+       if(detail.mode!=='auto'&&!Object.hasOwn(colors,detail.mode))return;
+       mode=detail.mode;
+       if(!system.matches)motion=detail.motion;
+       try{localStorage.setItem('portfolio-sky',JSON.stringify({mode,motion}))}catch{}
+       apply();
+     });
+     system.addEventListener('change',apply);
+     window.addEventListener('storage',e=>{if(e.key==='portfolio-sky'||!e.key)read()});
+     window.addEventListener('pageshow',e=>{if(e.persisted)read()});
+     document.addEventListener('visibilitychange',()=>{if(!document.hidden)apply()});
+     setInterval(()=>{if(!document.hidden&&mode==='auto')apply()},60000);
+     read();
+   })();
+  </script>
   <title>{title} | {p.name}</title>
   <meta name="description" content={description}/>
   <meta property="og:title" content={title + ' | ' + p.name}/>
@@ -26,7 +68,10 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
   <Atmosphere/>
   <a class="skip" href="#content">Skip to content</a>
   <header>
-    <a class="mark" href="/" aria-label={p.name + ' home'}>{p.name[0]}</a>
+    <div class="flex gap-2 items-center">
+      <a class="mark" href="/" aria-label={p.name + ' home'}>{p.name[0]}</a>
+      <ScenePicker/>
+    </div>
     <button id="menu" aria-label="Toggle menu" aria-expanded="false" aria-controls="links"><Menu size={20}/><X size={20}/></button>
     <nav id="links" aria-label="Main">
       {links.map(([label,path])=><a href={path}>{label}</a>)}
@@ -50,7 +95,7 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
     menu.onclick = () => toggle(menu.getAttribute('aria-expanded') !== 'true');
     document.addEventListener('click',event=>{
       const el = event.target as Element;
-      if (!header.contains(el) || el.closest('a')) toggle(false);
+      if (!header.contains(el) || el.closest('a,#atmosphere')) toggle(false);
     });
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){toggle(false);menu.focus()}

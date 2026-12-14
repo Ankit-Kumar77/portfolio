@@ -1,0 +1,112 @@
+---
+import Moon from '@lucide/astro/icons/moon';
+import Sunrise from '@lucide/astro/icons/sunrise';
+import CloudRain from '@lucide/astro/icons/cloud-rain';
+import Orbit from '@lucide/astro/icons/orbit';
+import Check from '@lucide/astro/icons/check';
+import Clock from '@lucide/astro/icons/clock';
+import Wind from '@lucide/astro/icons/wind';
+const scenes = [
+ {name:'Midnight',Icon:Moon},
+ {name:'Sunrise',Icon:Sunrise},
+ {name:'Monsoon',Icon:CloudRain},
+ {name:'Cosmic',Icon:Orbit}
+];
+---
+<div id="atmosphere">
+ <button id="sky-toggle" aria-label="Choose atmosphere" title="Choose atmosphere" aria-expanded="false" aria-controls="sky-options">
+  {scenes.map(({name,Icon})=><span class={name.toLowerCase()}><Icon size={18} aria-hidden="true"/></span>)}
+ </button>
+ <div id="sky-options" role="group" aria-label="Atmosphere" hidden>
+  <div class="heading">Atmosphere</div>
+  <div class="swatches">
+   {scenes.map(({name})=><button class={name.toLowerCase()} data-mode={name.toLowerCase()} aria-pressed="false">
+     <span class="swatch" aria-hidden="true"><b><Check size={12} strokeWidth={3}/></b></span>
+     {name}
+   </button>)}
+  </div>
+  <button class="setting" role="switch" aria-checked="false" id="auto-sky">
+   <Clock size={17} aria-hidden="true"/><span>Automatic<small>Follows your local time</small></span><i></i>
+  </button>
+  <button class="setting" role="switch" aria-checked="false" id="reduce">
+   <Wind size={17} aria-hidden="true"/><span>Reduce motion<small hidden>Set by your device</small></span><i></i>
+  </button>
+ </div>
+</div>
+<style>
+ #atmosphere{position:relative}
+ :global(html:not([data-scene])) #atmosphere{display:none}
+ #sky-toggle{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+ #sky-toggle:hover,#sky-toggle[aria-expanded=true]{color:var(--ink);background:var(--tint)}
+ #sky-toggle span{display:none}
+ :global(html[data-scene=midnight]) #sky-toggle .midnight,
+ :global(html[data-scene=sunrise]) #sky-toggle .sunrise,
+ :global(html[data-scene=monsoon]) #sky-toggle .monsoon,
+ :global(html[data-scene=cosmic]) #sky-toggle .cosmic{display:block}
+ #sky-options{position:absolute;top:53px;left:-62px;width:min(314px,calc(100vw - 32px));max-height:calc(100dvh - 104px);overflow:auto;padding:18px;border-radius:22px;border:1px solid var(--line);background:var(--surface);box-shadow:0 18px 60px #0004;color:var(--ink)}
+ .heading{font:600 1.24rem var(--display);letter-spacing:-.035em}
+ .swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
+ .swatches button{border:1px solid var(--line);border-radius:13px;overflow:hidden;font-size:.83rem;padding:0 0 7px;background:var(--tint)}
+ .swatches button:hover{border-color:var(--muted)}
+ .swatches button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+ .swatch{display:block;height:54px;position:relative;margin-bottom:6px;overflow:hidden}
+ .swatch:after,.swatch:before{content:"";position:absolute;inset:0;background:var(--range,#14141c);clip-path:polygon(0 60%,14% 35%,35% 66%,52% 50%,63% 72%,85% 34%,100% 68%,100% 100%,0 100%)}
+ .swatch:before{opacity:.55;transform:scaleX(-1) translateY(-6px)}
+ .swatch b{display:none;position:absolute;right:6px;top:6px;width:19px;height:19px;background:var(--green);color:var(--base);border-radius:50%;z-index:1;place-items:center}
+ [aria-pressed=true] b{display:grid}
+ .midnight .swatch{background:radial-gradient(circle at 36% 29%,#fff 0 4px,transparent 5px),radial-gradient(#eee 0.6px, transparent 1px) 0 0/21px 17px,linear-gradient(#111119,#747485)}
+ .sunrise .swatch{--range:#814348;background:radial-gradient(circle at 39% 47%,#fffaca 0 10px,transparent 11px),linear-gradient(#ff996a,#ffe9ba)}
+ .monsoon .swatch{--range:#123044;background:repeating-linear-gradient(113deg,transparent 0 7px,#b0e5ff42 8px,transparent 9px),linear-gradient(#21435a,#95c8d1)}
+ .cosmic .swatch{--range:#251542;background:radial-gradient(#eee 0.65px,transparent 1px) 0 0/17px 13px,linear-gradient(150deg,#151643,#603ead 55%,#ff8abb)}
+ .setting{width:100%;display:flex;align-items:center;gap:11px;text-align:left;font-size:.88rem;padding:12px 0;border-top:1px solid var(--line)}
+ .setting:last-child{padding-bottom:2px}
+ .setting small{font-size:.74rem;color:var(--muted);margin-top:2px}
+ .setting small:not([hidden]){display:block}
+ .setting i{margin-left:auto;background:var(--muted);width:34px;padding:3px;border-radius:20px}
+ .setting i:before{content:"";display:block;background:var(--base);width:14px;height:14px;border-radius:50%;transition:transform .2s}
+ .setting[aria-checked=true] i{background:var(--green)}
+ .setting[aria-checked=true] i:before{transform:translateX(14px)}
+ .setting:disabled{cursor:default}
+ @media(max-width:850px){#sky-options{left:-57px;top:49px}}
+</style>
+<script>
+ const root=document.documentElement;
+ const picker=document.getElementById('atmosphere')!;
+ const open=document.getElementById('sky-toggle')!;
+ const panel=document.getElementById('sky-options')!;
+ const auto=document.getElementById('auto-sky')!;
+ const reduce=document.getElementById('reduce') as HTMLButtonElement;
+ const device=matchMedia('(prefers-reduced-motion: reduce)');
+ const options=picker.querySelectorAll<HTMLButtonElement>('[data-mode]');
+ function expand(show:boolean){
+   panel.hidden=!show;
+   open.setAttribute('aria-expanded',String(show));
+ }
+ function sync(){
+   const scene=root.dataset.scene;
+   for(const button of options)button.setAttribute('aria-pressed',String(button.dataset.mode===scene));
+   const name=picker.querySelector('[data-mode="'+scene+'"]')!.textContent!.trim();
+   open.title='Atmosphere · '+name;
+   open.setAttribute('aria-label','Choose atmosphere, currently '+name);
+   auto.setAttribute('aria-checked',String(root.dataset.mode==='auto'));
+   reduce.setAttribute('aria-checked',String(root.dataset.motion==='reduced'));
+   reduce.disabled=device.matches;
+   reduce.querySelector('small')!.hidden=!device.matches;
+ }
+ function change(mode:string,motion=root.dataset.motion){
+   const apply=()=>{document.dispatchEvent(new CustomEvent('set-atmosphere',{detail:{mode,motion}}))};
+   if(document.startViewTransition && motion!=='reduced' && root.dataset.motion!=='reduced')document.startViewTransition(apply);
+   else apply();
+ }
+ open.onclick=()=>expand(panel.hidden);
+ options.forEach(option=>option.onclick=()=>change(option.dataset.mode!));
+ auto.onclick=()=>change(root.dataset.mode==='auto'?root.dataset.scene!:'auto');
+ reduce.onclick=()=>change(root.dataset.mode!,root.dataset.motion==='reduced'?'full':'reduced');
+ document.addEventListener('atmospherechange',sync);
+ document.addEventListener('click',e=>{if(!picker.contains(e.target as Node))expand(false)});
+ picker.addEventListener('focusout',e=>{if(!picker.contains(e.relatedTarget as Node))expand(false)});
+ picker.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!panel.hidden){expand(false);open.focus()}
+ });
+ sync();
+</script>

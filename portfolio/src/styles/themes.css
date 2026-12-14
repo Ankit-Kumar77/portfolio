@@ -1,0 +1,74 @@
+:root{
+ --base:#090909;--ink:#fafafa;--surface:#111;--tint:#ffffff0a;--frame:#343434;
+ --soft:#ccc;--shade:#242424;--card:#101010;--glow:#12221a;--symbol:#a1ebc4;
+ --sky:transparent;--ridge:#56565a;--pine:#131313;
+}
+:root[data-scene=sunrise]{
+ color-scheme:light;--base:#fff5e7;--ink:#332231;--muted:#664855;--line:#e0c3ac;
+ --green:#146452;--surface:#fffaf3;--card:#fffaf4;--tint:#9e4a2610;--frame:#ba907f;
+ --soft:#583945;--shade:#ecd6be;--glow:#ffdfbc;--symbol:#9b4629;
+ --sky:radial-gradient(ellipse at 21% 67%,#fffad7 0%,transparent 34%),
+ linear-gradient(#a4c7dd,#ffdbbd 40%,#ffbf84 72%,#fff5e7);
+ --ridge:#9b5056;--pine:#512e41;
+}
+:root[data-scene=monsoon]{
+ --base:#0a1823;--ink:#eefaff;--muted:#b0cbd8;--line:#294557;--green:#75e2de;
+ --surface:#102534;--card:#0e212e;--frame:#436579;--soft:#c7e1ec;--shade:#1b3342;
+ --glow:#164353;--symbol:#9ceafa;
+ --sky:radial-gradient(ellipse at 80% 69%,#98c7cd88,transparent 43%),
+ linear-gradient(#0a1823,#203c51 52%,#507b8e 84%,#0a1823);
+ --ridge:#123146;--pine:#04161e;
+}
+:root[data-scene=cosmic]{
+ --base:#0e0b20;--ink:#fffaff;--muted:#c9c0e4;--line:#392f59;--green:#c0afff;
+ --surface:#191433;--card:#17122d;--frame:#514274;--soft:#ddd4f6;--shade:#292046;
+ --glow:#332356;--symbol:#d6aeff;
+ --sky:radial-gradient(ellipse at 12% 36%,#3655a659,transparent 36%),
+ radial-gradient(ellipse at 84% 70%,#b44eca70,transparent 40%),
+ linear-gradient(#080923,#21164a 57%,#674584 82%,#0e0b20);
+ --ridge:#201b50;--pine:#100a29;
+}
+html[data-scene]{background:var(--base);color:var(--ink)}
+html[data-motion=reduced]{scroll-behavior:auto}
+html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion=reduced] *::after{animation:none!important;transition:none!important}
+html[data-motion=reduced] :is(#pointer,.boot){display:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.48s}
+@media(max-width:960px) and (min-width:851px){header .status{font-size:0;gap:0;border:none}}
+@media(max-width:360px){header .status{padding:8px;margin-right:80px}}
+@media(max-width:325px){header .status{display:none}header #menu{margin-left:auto}}
+/* Midnight keeps the original dark components. */
+:root:not([data-scene=midnight]){
+ header,#menu[aria-expanded=true]+nav,aside #playlist,aside :is(.play,.tracks){
+  background:color-mix(in srgb,var(--surface) 94%,transparent);border-color:var(--line);color:var(--muted)
+ }
+ aside button:hover,aside button[aria-pressed=true],nav a:hover,footer a:hover,.muted-link:hover{color:var(--ink)}
+ aside input{accent-color:var(--green)}
+ .mark{background:var(--ink);color:var(--base)}
+ .panel{background:var(--card)}
+ #projects article{background:radial-gradient(ellipse at top left,var(--glow),transparent 60%),var(--card)}
+ #projects article:hover{border-color:var(--symbol)}
+ #projects .symbol{color:var(--symbol)}
+ #projects article a,.tag,.bio p,.writing,.prose,#discussion #comment-list p{color:var(--soft)}
+ #projects article a:hover,#hero .eyebrow,.bio .intro,.writing a,.prose a{color:var(--ink)}
+ #hero .role span{color:var(--muted)}
+ #hero .role{color:var(--muted)}
+ .status,.tag,.resume{background:var(--tint)}
+ .action{border-color:var(--frame);background:color-mix(in srgb,var(--surface) 66%,transparent);color:var(--ink)}
+ .action:hover,#discussion .submit-row button,#desk .primary{background:var(--ink);color:var(--base)}
+ :is(#desk,#contact,#discussion) :is(input,textarea){color:var(--ink);background:var(--base);border-color:var(--frame)}
+ footer{border-color:var(--line)}
+ footer strong{color:var(--shade)}
+ #discussion :is(.choices span,label span,.submit-row p,#comment-list time),#desk :is(label,#library small,input:read-only){color:var(--muted)}
+ #discussion .choices button[aria-pressed=true]{background:var(--tint);color:var(--green)}
+ #discussion .choices button:not([aria-pressed=true]):not(:hover){border-color:var(--frame)}
+}
+:root[data-scene=sunrise]{
+ #pointer{border-color:#582d4488}
+ .boot{color:var(--ink);background:var(--base)}
+ .writing pre,.writing table,.panel:hover:not(article){background:var(--surface)}
+ #desk [role=status],#discussion [role=status]{color:var(--green)}
+ #desk .danger,#desk [role=status].error,#discussion [role=status].error{color:#9d302e}
+ #desk .danger:hover{color:white;background:#722f2a}
+}
+:root[data-scene=monsoon] #hero .role span,:root[data-scene=monsoon] #hero .role{color:#e5f7ff}
+@media(max-width:850px){#menu[aria-expanded=true]+nav{z-index:1}}
