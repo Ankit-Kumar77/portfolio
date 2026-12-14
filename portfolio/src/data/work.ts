@@ -18,28 +18,27 @@ type Project = {
 
 export const projects: Project[] = [
   {
-    name: "Mac mini observability",
-    summary: "I automated the rollout of OpenTelemetry collectors on Apple Silicon Macs. Two Grafana dashboards take me from a fleet overview to CPU, memory and disk activity on a single host.",
+    name: "AI Labtest",
+    summary: "I built a local Kubernetes lab to see how well AI can explain an incident. The OpenSRE dashboard brings logs, metrics and traces together so I can check the evidence behind each diagnosis.",
+    tools: ["Kubernetes", "OpenSRE", "React"],
+    source: "https://github.com/Ankit-Kumar77/AI_labtest",
+  },
+  {
+    name: "Mac mini Observability",
+    summary: "When a Mac slows down, is it just that machine? I automated monitoring across a fleet of Mac minis so I can compare hosts and zoom in on one machine’s CPU, memory and disk usage.",
     tools: ["Ansible", "OpenTelemetry", "VictoriaMetrics", "Grafana"],
     source: "https://github.com/Ankit-Kumar77/MacOS_observability_fleet",
   },
   {
-    name: "RepoGuard",
-    summary: "A Python tool that checks a repository’s structure, documentation and test directories. A Jenkins pipeline turns the results into a quality score for each build.",
-    tools: ["Python", "Jenkins", "Git"],
-    source: "https://github.com/Ankit-Kumar77/RepoGuard",
+    name: "Sorting Visualizer",
+    summary: "Watch five sorting algorithms rearrange a row of bars. Slow the animation down to follow each step, or add more bars to see how the algorithms handle a bigger list.",
+    tools: ["JavaScript", "HTML", "CSS"],
+    source: "https://github.com/Ankit-Kumar77/Sort-Visualizer",
   },
   {
-    name: "VictoriaMetrics setup guide",
-    summary: "A walkthrough for anyone setting up a monitoring stack for the first time. It uses Docker Compose so readers can follow along on their own machine.",
-    tools: ["VictoriaMetrics", "Docker Compose"],
-    source: "https://github.com/Ankit-Kumar77/victoria_metrics-stack-tutorial",
-  },
-  {
-    name: "Personal portfolio",
-    summary: "This site brings my projects and writing together, with a landscape drawn in the browser and a soundtrack you can turn on.",
-    tools: ["Astro", "TypeScript", "Tailwind CSS"],
-    source: "https://github.com/Ankit-Kumar77/portfolio",
-    live: "/#hero",
+    name: "Lingra",
+    summary: "A language exchange app for practising with other people. Start with a text chat, then switch to a video call when you’re ready to try saying it out loud.",
+    tools: ["React", "Express", "MongoDB", "Stream"],
+    source: "https://github.com/Ankit-Kumar77/Lingra",
   }
 ];

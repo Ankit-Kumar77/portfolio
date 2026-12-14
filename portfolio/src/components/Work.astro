@@ -4,10 +4,10 @@ import { profile } from '../data/profile';
 import CodeXml from '@lucide/astro/icons/code-xml';
 import ExternalLink from '@lucide/astro/icons/external-link';
 import Activity from '@lucide/astro/icons/activity';
-import GitBranch from '@lucide/astro/icons/git-branch';
-import Layers from '@lucide/astro/icons/layers';
-import Terminal from '@lucide/astro/icons/terminal';
-const icons = [Activity, GitBranch, Layers, Terminal];
+import BrainCircuit from '@lucide/astro/icons/brain-circuit';
+import ChartNoAxesColumn from '@lucide/astro/icons/chart-no-axes-column';
+import MessagesSquare from '@lucide/astro/icons/messages-square';
+const icons = [BrainCircuit, Activity, ChartNoAxesColumn, MessagesSquare];
 ---
 {skills.length>0 && <section id="skills" class="wrap block-section">
  <span class="eyebrow">// Skills</span>
@@ -31,7 +31,7 @@ const icons = [Activity, GitBranch, Layers, Terminal];
    <div class="flex flex-wrap justify-between gap-4">
     <h3>{project.name}</h3>
     <div class="flex flex-wrap items-center gap-5">
-     {project.source && <a href={project.source}><CodeXml size={18}/>Source</a>}
+     {project.source && <a href={project.source} aria-label={'Source for '+project.name}><CodeXml size={18}/>Source</a>}
      {project.live && <a href={project.live}><ExternalLink size={16}/>Live</a>}
     </div>
    </div>
