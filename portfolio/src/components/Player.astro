@@ -8,7 +8,8 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
  <button class="tracks" aria-label="Track list" aria-expanded="false" aria-controls="playlist"><ChevronDown size={15}/></button>
  <div id="playlist" hidden>
   <div class="meta">Soundtrack</div>
-  <button aria-pressed="true">Midnight rain</button>
+  <button aria-pressed="true">Follow atmosphere</button>
+  <button aria-pressed="false">Midnight rain</button>
   <button aria-pressed="false">Pine valley</button>
   <button aria-pressed="false">Afterglow</button>
   <label class="meta">Volume<input type="range" min="0" max="100" value="35"/></label>
@@ -31,7 +32,7 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
  @media(max-width:850px){aside{right:78px;top:25px}}
 </style>
 <script>
- const player=document.querySelector('aside')!;
+ const player=document.querySelector('aside[aria-label="Ambient music"]')!;
  const play=player.querySelector<HTMLButtonElement>('.play')!;
  const toggle=player.querySelector<HTMLButtonElement>('.tracks')!;
  const playlist=document.getElementById('playlist')!;
@@ -40,14 +41,25 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
  const tracks=[
    {notes:[50,57,62,65,69,72,76,69],step:1.1},
    {notes:[45,52,59,64,67,71,76,79],step:1.4},
-   {notes:[48,55,60,64,67,69,74,76],step:.9}
+   {notes:[48,55,60,64,67,69,74,76],step:.9},
+   {notes:[38,45,50,57,62,64,69,76],step:1.65}
  ];
  let ctx:AudioContext|undefined,master:GainNode,timer:number;
- let track=0,beat=0;
+ let selection=0,beat=0;
+ const scene=()=>document.documentElement.dataset.scene;
+ function track(){
+   if(selection)return selection-1;
+   switch(scene()){
+     case 'sunrise':return 2;
+     case 'cosmic':return 3;
+     case 'midnight':return 1;
+     default:return 0;
+   }
+ }
  const level=()=>Number(volume.value)/100;
  function phrase(){
    if(!ctx)return;
-   const {notes,step}=tracks[track];
+   const {notes,step}=tracks[track()];
    const now=ctx.currentTime;
    const note=notes[[0,4,2,5,1,6,3,7,0,5,3,2,1,4,6,3][beat++%16]];
    const tone=ctx.createOscillator(),amp=ctx.createGain();
@@ -72,6 +84,15 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
  function start(){
    ctx=new AudioContext();void ctx.resume();
    master=ctx.createGain();master.gain.value=level();master.connect(ctx.destination);
+   if(track()===0){
+     const sample=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+     const rain=sample.getChannelData(0);
+     for(let i=0;i<rain.length;i++)rain[i]=(Math.random()-.5)*.15;
+     const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+     filter.type='lowpass';filter.frequency.value=2600;
+     noise.buffer=sample;noise.loop=true;
+     noise.connect(filter).connect(master);noise.start();
+   }
    play.setAttribute('aria-label','Pause');play.title='Pause music';phrase();
  }
  play.onclick=()=>ctx?stop():start();
@@ -82,9 +103,14 @@ import ChevronDown from '@lucide/astro/icons/chevron-down';
  }
  toggle.onclick=()=>expand(playlist.hidden);
  buttons.forEach((btn,index)=>btn.onclick=()=>{
-   stop();track=index;beat=0;
+   stop();selection=index;beat=0;
    buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===btn)));
    start();
+ });
+ let previous=scene();
+ document.addEventListener('atmospherechange',()=>{
+   if(ctx&&!selection&&previous!==scene()){stop();beat=0;start()}
+   previous=scene();
  });
  document.addEventListener('click',e=>{if(!player.contains(e.target as Node))expand(false)});
  document.addEventListener('keydown',e=>{
