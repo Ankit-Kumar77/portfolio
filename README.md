@@ -1,6 +1,12 @@
 # Ankit Kumar · Portfolio
 
-A DevOps and site reliability portfolio built with Astro, TypeScript and Tailwind CSS. The landscape uses SVG, weather effects run on Canvas, and the optional soundtrack uses the Web Audio API.
+[Live site](https://helloankit.tech/) · [About](https://helloankit.tech/about/) · [Projects](https://helloankit.tech/#projects) · [Blog](https://helloankit.tech/blog/) · [RSS](https://helloankit.tech/rss.xml)
+
+My portfolio brings together my work in DevOps, site reliability and software development. It runs on Cloudflare Workers and uses Astro, TypeScript and Tailwind CSS. I publish articles from a private writing desk, and readers can react or submit comments without an account.
+
+## Local time
+
+The **Your local time** clock on the homepage uses a timestamp from Cloudflare. The browser formats it in the visitor’s time zone, including daylight saving changes and the local 12-hour or 24-hour format. The clock uses the device’s time zone setting and doesn’t request location access. The standalone Astro preview falls back to the device clock.
 
 ## Atmospheres
 
@@ -42,18 +48,19 @@ npm run dev
 
 Open the local address printed by Astro. Run `npm run build` to generate the static site in `portfolio/dist` and `npm run preview` to serve that build.
 
-Run `npm run test:blog` inside `portfolio` to build and test the writing desk, public discussion and moderation using a temporary local Worker and sample data.
+Run `npm run test:blog` inside `portfolio` to build and test the homepage timestamp, writing desk, public discussion and moderation using a temporary local Worker and sample data.
 
 ## Make it yours
 
 | Content | Where to edit |
 | --- | --- |
-| Name, rotating roles, location, time zone and availability | [profile.ts](portfolio/src/data/profile.ts) |
+| Name, rotating roles, location and availability | [profile.ts](portfolio/src/data/profile.ts) |
+| Visitor clock and homepage introduction | [Profile.astro](portfolio/src/components/Profile.astro) |
 | Introduction, biography, interests and education | [profile.ts](portfolio/src/data/profile.ts) |
 | Grouped skills, project images, demos and repositories | [work.ts](portfolio/src/data/work.ts) |
 | Images and résumé PDF | [public](portfolio/public) |
 | Blog posts | [posts](portfolio/src/posts) |
-| Colours, typography and breakpoints | [global.css](portfolio/src/styles/global.css) |
+| Colours, typography and breakpoints | [global.css](portfolio/src/styles/global.css) and [themes.css](portfolio/src/styles/themes.css) |
 
 Put a portrait and résumé in `portfolio/public`, then set `portrait` to `/portrait.webp` and `resume` to `/resume.pdf` if those are the file names. Empty optional fields hide the corresponding sections or links.
 
@@ -67,6 +74,10 @@ Put a portrait and résumé in `portfolio/public`, then set `portrait` to `/port
 ### Enable contact and booking
 
 The hosted build uses its own inbox by default. To use an external form service, set `PUBLIC_FORM_ENDPOINT` to a public endpoint that accepts form data. An email address in the static profile enables the visitor’s email app when no endpoint is set. Keep private keys out of public settings.
+
+## Deployment
+
+Cloudflare Workers Builds deploys pushes to `main` automatically. Publishing a post through the writing desk updates the live blog without a Git commit.
 
 ### Check the live revision
 
@@ -94,7 +105,3 @@ The [Cloudflare configuration](portfolio/wrangler.jsonc) defines the Worker, sta
 For a fresh installation, provision the `ADMIN_KEY` Worker secret after deploying. On Windows, run `.\scripts\owner-key.ps1 -Action Provision` from `portfolio`. It generates a random key on the first run and reuses the existing encrypted backup on subsequent runs. On other systems, use `npx wrangler secret put ADMIN_KEY` with a password manager generated, high-entropy printable ASCII key (32 to 128 characters). Changing the secret invalidates all sessions. The login fails closed if the secret is absent.
 
 The standalone Astro development server and static builds show file-based content only. They do not provide hosted sign-in, storage or the inbox.
-
-## Credits
-
-The layout and interactions draw inspiration from [Raj Tiwari’s portfolio](https://rajtiwari.xyz/). Fonts come from Fontsource and icons from Lucide.
