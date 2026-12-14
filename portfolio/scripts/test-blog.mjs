@@ -9,6 +9,15 @@ try{
   const homepage=await (await send('/')).text();
   assert.match(homepage,/action="\/api\/contact"/);
   assert.match(homepage,/Your local time/);
+  assert.match(homepage,/<footer\b[\s\S]*?href="\/rss\/"[^>]*>RSS<\/a>/);
+  assert.match(homepage,/rel="alternate"[^>]+href="\/rss.xml"/);
+  const subscription=await send('/rss/');
+  assert.equal(subscription.status,200);
+  assert.match(subscription.headers.get('content-type'),/text\/html/);
+  assert.match(await subscription.text(),/id="feed-url"[^>]+value="https?:\/\/[^"]+\/rss\.xml"/);
+  const feed=await (await send('/rss.xml')).text();
+  assert.match(feed,/<rss\b/);
+  assert.match(feed,/<channel>[\s\S]*?<link>https?:\/\/[^<]+\/blog\/?<\/link>/);
   const timestamp=Number(homepage.match(/<time data-server-ms="(\d+)" data-clock="local"/)?.[1]);
   assert.ok(timestamp>=before-1000 && timestamp<=Date.now()+1000,'Profile clock uses fresh server time');
   assert.match(await (await send('/admin/')).text(),/Owner key/);

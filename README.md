@@ -1,6 +1,6 @@
 # Ankit Kumar · Portfolio
 
-[Live site](https://helloankit.tech/) · [About](https://helloankit.tech/about/) · [Projects](https://helloankit.tech/#projects) · [Blog](https://helloankit.tech/blog/) · [RSS](https://helloankit.tech/rss.xml)
+[Live site](https://helloankit.tech/) · [About](https://helloankit.tech/about/) · [Projects](https://helloankit.tech/#projects) · [Blog](https://helloankit.tech/blog/) · [RSS](https://helloankit.tech/rss/)
 
 My portfolio brings together my work in DevOps, site reliability and software development. It runs on Cloudflare Workers and uses Astro, TypeScript and Tailwind CSS. I publish articles from a private writing desk, and readers can react or submit comments without an account.
 

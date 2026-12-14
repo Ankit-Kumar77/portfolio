@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Rss from '@lucide/astro/icons/rss';
+import Copy from '@lucide/astro/icons/copy';
+const feed = new URL('/rss.xml', Astro.site ?? Astro.url).href;
+---
+<Layout title="RSS feed" description="Subscribe to Ankit Kumar’s blog in your RSS reader or browse recent posts.">
+ <div class="page wrap pb-24">
+  <div class="eyebrow flex items-center gap-2"><Rss size={17} aria-hidden="true"/> RSS feed</div>
+  <h1>Follow my blog</h1>
+  <p class="text-lg">Get new posts in your favourite RSS reader. Copy the feed address below and paste it into your reader’s subscription box.</p>
+  <section class="panel my-8" aria-label="Subscribe">
+   <label class="meta" for="feed-url">Feed address</label>
+   <div class="flex flex-wrap gap-3 mt-3">
+    <input id="feed-url" type="url" readonly value={feed} />
+    <button class="action" id="copy-feed" type="button" hidden><Copy size={16} aria-hidden="true"/>Copy link</button>
+   </div>
+   <p role="status" id="copy-status"></p>
+   <a class="underline underline-offset-4 text-sm inline-block mt-5" href="/rss.xml">View raw XML</a>
+  </section>
+  <section aria-labelledby="recent-heading">
+   <h2 id="recent-heading">Recent posts</h2>
+   <p id="feed-message">Visit the blog to see what’s new.</p>
+   <ul id="feed-posts"></ul>
+   <a class="action mt-6" href="/blog/">Read the blog</a>
+  </section>
+ </div>
+</Layout>
+<style>
+ .page{max-width:740px}
+ h2{font-size:2rem;margin-bottom:18px}
+ input{flex:1 1 280px;width:100%;min-width:0;border:1px solid var(--frame);background:var(--base);color:var(--ink);border-radius:12px;padding:12px;font:1rem/1.5 var(--mono)}
+ [hidden]{display:none}
+ #copy-status:not(:empty){margin-top:12px}
+ #feed-posts :global(a){display:block;border-bottom:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+ #feed-posts :global(a:hover){color:var(--green)}
+</style>
+<script>
+ const address=document.querySelector<HTMLInputElement>('#feed-url')!;
+ const copy=document.getElementById('copy-feed')!;
+ const status=document.getElementById('copy-status')!;
+ address.onclick=()=>address.select();
+ copy.hidden=false;
+ copy.onclick=async()=>{
+   try{
+     await navigator.clipboard.writeText(address.value);
+     status.textContent='Feed link copied.';
+   }catch{
+     address.focus();
+     address.select();
+     status.textContent='The feed address is selected. Use Copy on your device.';
+   }
+ };
+
+ // Preview the same public items subscribers receive, including writing desk posts.
+ async function preview(){
+   const message=document.getElementById('feed-message')!;
+   const list=document.getElementById('feed-posts')!;
+   try{
+     const response=await fetch('/rss.xml');
+     if(!response.ok)throw Error();
+     const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
+     if(!xml.querySelector('rss > channel'))throw Error();
+     const items=Array.from(xml.querySelectorAll('channel > item'));
+     const date=(item:Element)=>Date.parse(item.querySelector('pubDate')?.textContent||'')||0;
+     for(const item of items.sort((a,b)=>date(b)-date(a)).slice(0,5)){
+       const url=new URL(item.querySelector('link')?.textContent||'/',address.value);
+       if(url.origin!==new URL(address.value).origin||!url.pathname.startsWith('/blog/'))continue;
+       const row=document.createElement('li');
+       const link=document.createElement('a');
+       link.href=url.href;
+       link.textContent=item.querySelector('title')?.textContent||'Read post';
+       row.append(link);
+       list.append(row);
+     }
+     if(list.childElementCount)message.hidden=true;
+     else message.textContent='No posts yet. Subscribe now to get the first one.';
+   }catch{
+     message.textContent='The feed preview is unavailable. You can still visit the blog.';
+   }
+ }
+ void preview();
+</script>
