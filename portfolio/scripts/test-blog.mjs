@@ -8,7 +8,8 @@ try{
   const before=Date.now();
   const homepage=await (await send('/')).text();
   assert.match(homepage,/action="\/api\/contact"/);
-  const timestamp=Number(homepage.match(/<time data-server-ms="(\d+)" data-clock="Asia\/Kolkata"/)?.[1]);
+  assert.match(homepage,/Your local time/);
+  const timestamp=Number(homepage.match(/<time data-server-ms="(\d+)" data-clock="local"/)?.[1]);
   assert.ok(timestamp>=before-1000 && timestamp<=Date.now()+1000,'Profile clock uses fresh server time');
   assert.match(await (await send('/admin/')).text(),/Owner key/);
   assert.equal((await send('/api/admin/session')).status,401);

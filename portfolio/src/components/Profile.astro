@@ -14,7 +14,7 @@ import Clock3 from '@lucide/astro/icons/clock-3';
    <p class="text-xl">I’m Ankit. {p.introduction}</p>
    <div class="flex flex-wrap items-center justify-between gap-5">
     <a class="action" href="/about/">More about me</a>
-    <div><div class="meta flex items-center gap-2"><Clock3 size={14}/>Local time · IST</div><time data-clock={p.timezone}></time></div>
+    <div><div class="meta flex items-center gap-2"><Clock3 size={14}/>Your local time</div><time data-clock="local"></time></div>
    </div>
   </div>
  </div>
@@ -25,7 +25,11 @@ import Clock3 from '@lucide/astro/icons/clock-3';
 </style>
 <script>
  const clock=document.querySelector<HTMLTimeElement>('[data-clock]')!;
- const format=new Intl.DateTimeFormat('en-US',{timeZone:clock.dataset.clock,timeStyle:'medium',hour12:true});
+ // Let the browser choose the visitor's time zone and local hour convention.
+ const localFormat=()=>new Intl.DateTimeFormat(undefined,{
+   hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'
+ });
+ let format=localFormat();
  // Anchor to the uncached homepage response, independent of the device clock.
  const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
  const serverMs=Number(clock.dataset.serverMs);
@@ -51,7 +55,11 @@ import Clock3 from '@lucide/astro/icons/clock-3';
    clock.textContent=format.format(now);
    timer=window.setTimeout(tick,Math.ceil(1000-now%1000));
  }
- document.addEventListener('visibilitychange',tick);
- window.addEventListener('pageshow',tick);
+ function resume(){
+   if(!document.hidden)format=localFormat();
+   tick();
+ }
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pageshow',resume);
  tick();
 </script>

@@ -2,7 +2,6 @@ export const profile = {
   name: "Ankit Kumar",
   title: "DevOps & SRE",
   roles: ["Cloud Automation", "Full-Stack Development", "Site Reliability", "Machine Learning"],
-  timezone: "Asia/Kolkata",
   available: false,
   github: "https://github.com/Ankit-Kumar77",
   linkedIn: "https://www.linkedin.com/in/ankit-kumarrr/",
