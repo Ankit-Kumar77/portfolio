@@ -6,15 +6,11 @@ import { profile as p } from '../data/profile';
  <div class="wrap page">
   <a href="/" class="meta muted-link">Back to home</a>
   <div class="eyebrow mt-12">// About</div>
-  <h1>I'm {p.name}</h1>
-  <p class="text-xl max-w-2xl">{p.introduction}</p>
-  {p.bio && <section><h2>How I learn</h2><p class="max-w-2xl whitespace-pre-line">{p.bio}</p></section>}
-  {p.interests.length>0 && <section><h2>What I do</h2><div class="grid sm:grid-cols-2 gap-4">
-   {p.interests.map(item=><div class="panel flex flex-col">
-    <h3>{item.title}</h3><p class="mb-5">{item.description}</p>
-    <a class="mt-auto self-start underline underline-offset-4" href={item.link}>{item.label} <span aria-hidden="true">→</span></a>
-   </div>)}
-  </div></section>}
+  <h1>Hi, I’m {p.name}</h1>
+  <div class="bio">
+   <p class="intro">{p.introduction}</p>
+   {p.bio.map(paragraph => <p>{paragraph}</p>)}
+  </div>
   {p.education.length>0 && <section><h2>Education</h2>
    {p.education.map(item=><div class="panel mb-4"><span class="meta">{item.dates}</span><h3>{item.title}</h3><p>{item.school}</p><p>{item.details}</p></div>)}
   </section>}
@@ -26,4 +22,11 @@ import { profile as p } from '../data/profile';
   </div></section>
  </div>
 </Layout>
-<style>section{margin:64px 0}h2{font-size:2rem}h3{margin:10px 0}</style>
+<style>
+ .page{max-width:740px}
+ .bio p{font-size:1.08rem;line-height:1.8;color:#ccc;margin:1.15em 0}
+ .bio .intro{font-size:clamp(1.18rem,2vw,1.38rem);color:#f1f1f1;line-height:1.55}
+ section{margin:48px 0 64px}
+ h2{font-size:2rem;margin-bottom:20px}
+ h3{margin:10px 0}
+</style>

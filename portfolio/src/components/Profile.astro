@@ -4,7 +4,7 @@ import Clock3 from '@lucide/astro/icons/clock-3';
 ---
 <section id="about" class="block-section wrap">
  <span class="eyebrow">// About me</span>
- <h2>What keeps me coding</h2>
+ <h2>A little about me</h2>
  <div class="grid gap-4 md:grid-cols-3">
   <div class="panel flex flex-col items-center justify-center text-center gap-3">
    {p.portrait ? <img class="size-28 rounded-full object-cover" alt={p.name} src={p.portrait}/> : <b class="monogram" aria-hidden="true">{p.name.split(' ').map(word=>word[0]).join('')}</b>}
