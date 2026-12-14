@@ -5,7 +5,11 @@ const mf=await unstable_dev('dist/server/index.js',{config:'wrangler.jsonc',loca
 const origin='http://127.0.0.1:'+mf.port;
 const send=(path,options)=>fetch(origin+path,options);
 try{
-  assert.match(await (await send('/')).text(),/action="\/api\/contact"/);
+  const before=Date.now();
+  const homepage=await (await send('/')).text();
+  assert.match(homepage,/action="\/api\/contact"/);
+  const timestamp=Number(homepage.match(/<time data-server-ms="(\d+)" data-clock="Asia\/Kolkata"/)?.[1]);
+  assert.ok(timestamp>=before-1000 && timestamp<=Date.now()+1000,'Profile clock uses fresh server time');
   assert.match(await (await send('/admin/')).text(),/Owner key/);
   assert.equal((await send('/api/admin/session')).status,401);
   const page=await send('/admin/');

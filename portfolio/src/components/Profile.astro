@@ -14,7 +14,7 @@ import Clock3 from '@lucide/astro/icons/clock-3';
    <p class="text-xl">I’m Ankit. {p.introduction}</p>
    <div class="flex flex-wrap items-center justify-between gap-5">
     <a class="action" href="/about/">More about me</a>
-    <div><div class="meta flex items-center gap-2"><Clock3 size={14}/>Local time</div><time data-clock={p.timezone}></time></div>
+    <div><div class="meta flex items-center gap-2"><Clock3 size={14}/>Local time · IST</div><time data-clock={p.timezone}></time></div>
    </div>
   </div>
  </div>
@@ -25,7 +25,33 @@ import Clock3 from '@lucide/astro/icons/clock-3';
 </style>
 <script>
  const clock=document.querySelector<HTMLTimeElement>('[data-clock]')!;
- const format=new Intl.DateTimeFormat('en-US',{timeZone:clock.dataset.clock,timeStyle:'medium'});
- const tick=()=>clock.textContent=format.format(new Date());
- tick();setInterval(tick,1000);
+ const format=new Intl.DateTimeFormat('en-US',{timeZone:clock.dataset.clock,timeStyle:'medium',hour12:true});
+ // Anchor to the uncached homepage response, independent of the device clock.
+ const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+ const serverMs=Number(clock.dataset.serverMs);
+ let origin=serverMs ? serverMs-(navigation?.responseStart||0) : Date.now()-performance.now();
+ let lastWall=Date.now(),lastElapsed=performance.now();
+ let timer:number;
+ async function resync(){
+   try{
+     const response=await fetch('/',{method:'HEAD',cache:'no-store'});
+     const stamp=Date.parse(response.headers.get('Date')||'');
+     if(response.ok&&Number.isFinite(stamp))origin=stamp+500-performance.now();
+   }catch{/* Keep the last known time while offline. */}
+ }
+ function tick(){
+   clearTimeout(timer);
+   if(document.hidden)return;
+   const elapsed=performance.now(),wall=Date.now();
+   // Some browsers pause their monotonic clock during device sleep.
+   if(Math.abs((wall-lastWall)-(elapsed-lastElapsed))>2000)void resync();
+   lastWall=wall;
+   lastElapsed=elapsed;
+   const now=origin+elapsed;
+   clock.textContent=format.format(now);
+   timer=window.setTimeout(tick,Math.ceil(1000-now%1000));
+ }
+ document.addEventListener('visibilitychange',tick);
+ window.addEventListener('pageshow',tick);
+ tick();
 </script>

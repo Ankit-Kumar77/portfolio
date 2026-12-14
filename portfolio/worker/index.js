@@ -58,7 +58,9 @@ async function serve(request,env){
   }
   if(admin)headers['X-Robots-Tag']='noindex, nofollow';
   if(type.startsWith('text/html')&&!admin){
-    const html=applyProfile(new TextDecoder().decode(bytes),await settings(env.BUCKET));
+    let html=applyProfile(new TextDecoder().decode(bytes),await settings(env.BUCKET));
+    if(path==='/'||path==='/index.html')
+      html=html.replace('<time data-clock=', '<time data-server-ms="'+Date.now()+'" data-clock=');
     return new Response(html,{headers});
   }
   if(path.startsWith('/_astro/'))headers['Cache-Control']='public,max-age=31536000,immutable';
