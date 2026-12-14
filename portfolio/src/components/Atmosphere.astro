@@ -1,8 +1,46 @@
-<canvas aria-hidden="true" id="rain"></canvas>
+<div class="sky" aria-hidden="true">
+ <div class="sun"></div>
+ <div class="moon"></div>
+ <div class="haze"></div>
+ <div class="haze far"></div>
+ <svg class="birds" viewBox="0 0 220 90" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+   <path d="M40 36q12-2 17 7 4-11 17-12M93 24q8 0 13 6 2-8 11-10M160 46q12 0 18 8 4-12 16-14M110 71q9 0 13 6 3-8 11-9"/>
+ </svg>
+ <svg class="stars" viewBox="0 0 270 150" fill="#f4eaff">
+   <path d="M15 31 68 26 105 43 149 46 166 103 231 117 253 62 149 46" fill="none" stroke="#e1ccff" stroke-opacity=".4"/>
+   {[[15,31],[68,26],[105,43],[149,46],[166,103],[231,117],[253,62]].map(([cx,cy])=><circle cx={cx} cy={cy} r="2.6"/>)}
+ </svg>
+ <div class="meteor"></div>
+ <div class="lightning"></div>
+</div>
+<canvas aria-hidden="true" id="weather"></canvas>
 <div id="pointer" aria-hidden="true"></div>
 <div class="boot" aria-hidden="true">$ init portfolio</div>
 <style>
  canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+ .sky{display:none;position:absolute;top:0;left:0;width:100%;height:100svh;pointer-events:none;overflow:hidden;z-index:-2;background:var(--sky);mask-image:linear-gradient(black 0% 82%,transparent 100%)}
+ :global(body:has(#hero)) .sky{display:block}
+ .sky>*{display:none;position:absolute}
+ :global([data-scene=sunrise]) :is(.sun,.birds,.haze),:global([data-scene=monsoon]) :is(.lightning,.haze),:global([data-scene=cosmic]) :is(.moon,.stars,.meteor){display:block}
+ .sun{left:16%;bottom:24%;width:clamp(72px,10vw,158px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#ffffea,#ffe5a5);box-shadow:0 0 35px #ffffceb3,0 0 100px 40px #ffec8588}
+ .birds{width:15%;right:10%;top:27%;color:#673c4d;animation:glide 22s ease-in-out infinite alternate}
+ .haze{width:75%;height:16%;left:-12%;top:21%;background:radial-gradient(ellipse 34% 30% at 35% 55%,#fff8e892,transparent),radial-gradient(ellipse 36% 17% at 60% 65%,#fff8e890,transparent);filter:blur(5px);animation:drift 42s ease-in-out infinite alternate}
+ .far{top:53%;left:63%;animation-delay:-20s;animation-direction:alternate-reverse}
+ :global([data-scene=monsoon]) .haze{opacity:.18;height:36%;top:0}
+ :global([data-scene=monsoon]) .far{top:42%}
+ .lightning{inset:0;opacity:0;background:radial-gradient(ellipse at 85% 30%,#abdffc55,transparent 42%);animation:distant 19s infinite}
+ .moon{width:clamp(44px,6vw,96px);aspect-ratio:1;right:15%;top:22%;border-radius:50%;background:linear-gradient(140deg,#fff,#e9ceff);mask-image:radial-gradient(circle at 74% 33%,transparent 0 46%,#000 47%);transform:rotate(-10deg)}
+ .stars{left:7%;top:28%;width:18%;filter:drop-shadow(0 0 4px #ce9bff)}
+ .meteor{top:15%;right:22%;width:16vw;height:2px;background:linear-gradient(90deg,#fff,transparent);box-shadow:0 2px 8px #dac5ff33;opacity:0;animation:shoot 10s linear infinite}
+ @keyframes glide{to{transform:translate(-12vw,3vh)}}
+ @keyframes drift{to{transform:translateX(25%)}}
+ @keyframes distant{0%,65%,75%,100%{opacity:0}69%{opacity:.7}}
+ @keyframes shoot{0%,84%{opacity:0;transform:rotate(-28deg)}87%{opacity:.88}95%,100%{opacity:0;transform:translate(-45vw,24vw) rotate(-28deg)}}
+ @media(max-width:700px){
+   .moon{right:11%;top:16%}.stars{top:18%;width:27%}.birds{top:19%;width:28%}
+   .sun{left:6%;bottom:15%;width:18vw}
+ }
+ @media(max-height:540px){.moon,.stars,.birds{top:32%}.sun{width:9vw}}
  .boot{display:none}
  @media(prefers-reduced-motion:no-preference){
    .boot{display:grid;place-items:center;position:fixed;inset:0;pointer-events:none;background:#090909;z-index:20;font:1rem var(--mono);animation:boot .65s forwards}
@@ -18,6 +56,10 @@
  }
 </style>
 <script>
+ // The intro is only for the first paint, never for a settings change.
+ const boot=document.querySelector('.boot');
+ if(document.documentElement.dataset.motion==='reduced')boot?.remove();
+ else boot?.addEventListener('animationend',()=>boot.remove(),{once:true});
  const pointer=document.getElementById('pointer')!;
  if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
    document.addEventListener('pointermove',event=>{
@@ -26,34 +68,52 @@
    });
    document.documentElement.addEventListener('pointerleave',()=>pointer.style.opacity='0');
  }
- const canvas=document.querySelector<HTMLCanvasElement>('#rain')!;
+ const canvas=document.querySelector<HTMLCanvasElement>('#weather')!;
  const ctx=canvas.getContext('2d')!;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const drops=Array.from({length:145},()=>({
-   x:Math.random(),y:Math.random(),speed:170+Math.random()*320,tilt:Math.random()*2-.5
+ const root=document.documentElement;
+ const reduced=()=>root.dataset.motion==='reduced';
+ const drops=Array.from({length:250},()=>({
+   x:Math.random(),y:Math.random(),depth:Math.random(),phase:Math.random()*Math.PI*2
  }));
  let frame=0,previous=0;
  function draw(now:number){
    const w=innerWidth,h=innerHeight;
    if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
    ctx.clearRect(0,0,w,h);
-   for(const d of drops.slice(0,Math.min(145,Math.round(w*h/7400)))){
-     const length=d.speed*.043;
-     const x=d.x*w,y=((d.y*(h+30)+now*d.speed/1000)%(h+30))-25;
-     ctx.strokeStyle='rgba(210,220,230,'+(d.speed/2400)+')';
-     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+d.tilt,y+length);ctx.stroke();
+   const scene=root.dataset.scene;
+   if(scene==='sunrise')return;
+   const count=Math.min(w<700?65:250,Math.round(w*h/(scene==='midnight'?9400:4750)));
+   const t=now/1000;
+   for(let i=0;i<count;i++){
+     const d=drops[i],z=d.depth;
+     const x=d.x*w;
+     if(scene==='monsoon'){
+       const speed=400+z*460;
+       const y=(d.y*(h+55)+t*speed)%(h+55)-50;
+       const rainX=(x-y*.22+w*2)%w;
+       ctx.strokeStyle='rgba(192,231,255,'+(.07+z*.2)+')';
+       ctx.beginPath();ctx.moveTo(rainX,y);ctx.lineTo(rainX-speed*.009,y+speed*.04);ctx.stroke();
+     }else if(scene==='cosmic'){
+       ctx.fillStyle='rgba(236,224,255,'+(.32+.31*z+.21*Math.sin(d.phase+t))+')';
+       ctx.beginPath();ctx.arc(x,d.y*h,.3+z*z*1.1,0,Math.PI*2);ctx.fill();
+     }else{
+       const y=(d.y*h+t*(13+z*45))%h;
+       ctx.fillStyle='rgba(224,235,255,'+(.13+z*.25)+')';
+       ctx.beginPath();ctx.arc(x+Math.sin(t*.54+d.phase)*12,y,.48+z*z*1.22,0,Math.PI*2);ctx.fill();
+     }
    }
  }
  function animate(now:number){
-   if(now-previous>32){draw(now);previous=now}
+   if(now-previous>(innerWidth<700?48:32)){draw(now);previous=now}
    frame=requestAnimationFrame(animate);
  }
  function refresh(){
    cancelAnimationFrame(frame);
-   if(reduced.matches || document.hidden)draw(0);
-   else frame=requestAnimationFrame(animate);
+   if(document.hidden)return;
+   draw(reduced()?0:performance.now());
+   if(!reduced()&&root.dataset.scene!=='sunrise')frame=requestAnimationFrame(animate);
  }
- reduced.addEventListener('change',refresh);
+ document.addEventListener('atmospherechange',refresh);
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('resize',refresh);
  refresh();
@@ -62,10 +122,11 @@
    const roles:string[]=JSON.parse(role.dataset.roles!);
    let index=0;
    setInterval(()=>{
-     if(reduced.matches || document.hidden || roles.length<2)return;
+     if(reduced() || document.hidden || roles.length<2)return;
      const next=roles[++index%roles.length];
      let step=0;
      const reveal=setInterval(()=>{
+       if(reduced()){role.textContent=next;clearInterval(reveal);return}
        role.textContent=next.slice(0,step)+next.slice(step).replace(/\S/g,()=>'_*<>#{}'[Math.floor(Math.random()*7)]);
        if(step++>=next.length)clearInterval(reveal);
      },32);
