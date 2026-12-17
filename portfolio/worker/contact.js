@@ -1,13 +1,27 @@
 import {fail,field,list,read,save} from './storage.js';
+import {sendCopy} from './notify.js';
+import {throttle} from './throttle.js';
 
-export async function receive(request,bucket) {
+export async function receive(request,bucket,mailer,recipient) {
+  if(Number(request.headers.get('Content-Length'))>32768)fail(413,'Contact form is too large.');
   const data=await request.formData();
+  if(data.get('website'))fail(400,'Check the form.');
   const email=field(data.get('email'),254);
-  const message=field(data.get('message'),2000);
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,'Check the email address.');
+  const raw=data.get('message');
+  const message=field(typeof raw==='string'?raw.replace(/\r\n?/g,'\n'):raw,2000);
+  if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email))fail(400,'Check the email address.');
+  throttle(request,'contact',5);
   const updated=new Date().toISOString();
   const id=crypto.randomUUID();
-  await save(bucket,'inbox/'+id,{email,message,updated},null,{id,updated});
+  const record={email,message,updated};
+  const enabled=!!(mailer&&recipient);
+  const saved=await save(bucket,'inbox/'+id,{...record,copy:enabled?'pending':'off'},null,{id,updated});
+  // The stored copy is authoritative even if email is temporarily unavailable.
+  if(enabled){
+    const copy=await sendCopy(mailer,recipient,record);
+    try{await save(bucket,'inbox/'+id,{...record,copy},saved.version,{id,updated})}
+    catch{console.warn('Could not update email status for a saved contact message.')}
+  }
   return {delivered:true};
 }
 

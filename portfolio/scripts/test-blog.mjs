@@ -1,5 +1,6 @@
 import {unstable_dev} from 'wrangler';
 import assert from 'node:assert/strict';
+import './test-email.mjs';
 const key=crypto.randomUUID();
 const mf=await unstable_dev('dist/server/index.js',{config:'wrangler.jsonc',local:true,host:'127.0.0.1',ip:'127.0.0.1',port:58908,logLevel:'error',vars:{ADMIN_KEY:key},experimental:{disableExperimentalWarning:true,disableDevRegistry:true,testMode:true},persist:false});
 const origin='http://127.0.0.1:'+mf.port;

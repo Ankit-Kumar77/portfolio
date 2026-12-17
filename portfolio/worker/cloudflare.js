@@ -14,7 +14,10 @@ export class PortfolioStore extends DurableObject {
     const path=new URL(request.url).pathname;
     if(path==='/admin/login')return login(request,this.env);
     if(path==='/admin/logout')return logout(request);
-    return handleRequest(request,{BUCKET:this.bucket,ADMIN_KEY:this.env.ADMIN_KEY});
+    return handleRequest(request,{
+      BUCKET:this.bucket,ADMIN_KEY:this.env.ADMIN_KEY,
+      CONTACT_MAIL:this.env.CONTACT_MAIL,CONTACT_TO:this.env.CONTACT_TO
+    });
   }
 }
 

@@ -207,7 +207,9 @@ async function checkMessages(force=false){
      reply.href='mailto:'+encodeURIComponent(row.email).replace('%40','@');
      reply.textContent=row.email;
      reply.className='underline';
-     item.append(reply,' · '+new Date(row.updated).toLocaleString()+'\n\n'+row.message);
+     const copy=row.copy==='accepted'?'Email copy accepted by Cloudflare':
+       row.copy==='failed'?'Email copy failed':row.copy==='pending'?'Email copy pending':'Inbox only';
+     item.append(reply,' · '+new Date(row.updated).toLocaleString()+' · '+copy+'\n\n'+row.message);
      container.append(item);
    }
  }catch(e){

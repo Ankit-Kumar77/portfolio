@@ -32,7 +32,7 @@ The backup in `%LOCALAPPDATA%\helloankit-portfolio\owner.dpapi` is encrypted for
 - Choose **Edit** next to a saved post, then **Publish changes** to update it. **Move to drafts** hides the post and preserves its discussion. **Delete post** permanently removes the post, comments and reactions after confirmation. Manage Markdown files separately in Git.
 - Open **Comments** to see **Pending review** and **Approved**. Approving makes a comment visible on a published post. Delete unwanted comments from either list. The number beside **Comments** counts submissions awaiting review.
 - Readers can leave a plain-text comment under an optional name, without an account. Each browser can select one reaction per post and tap again to undo it. A random identifier in local storage remembers the selection. Clearing site data or switching browsers resets that identifier.
-- **Profile** accepts a portrait, résumé PDF and booking URL. **Inbox** shows the last 50 messages from the contact form.
+- **Profile** accepts a portrait, résumé PDF and booking URL. [Inbox](https://helloankit.tech/admin/#inbox) shows the latest 50 contact messages and the total count. The desk checks for new messages once a minute while visible. Use **Refresh** for an immediate check.
 
 The Cloudflare Worker stores dashboard content in a private SQLite-backed Durable Object named `portfolio`. The two hosts of this Worker share the same store. Posts, files and inbox messages live outside the public Git repository. Code commits and deployments are separate from publishing an article.
 
@@ -74,6 +74,10 @@ Put a portrait and résumé in `portfolio/public`, then set `portrait` to `/port
 ### Enable contact and booking
 
 The hosted build uses its own inbox by default. To use an external form service, set `PUBLIC_FORM_ENDPOINT` to a public endpoint that accepts form data. An email address in the static profile enables the visitor’s email app when no endpoint is set. Keep private keys out of public settings.
+
+With the built-in contact form, the Worker saves each submission to the private inbox before attempting an optional email copy. The copy requires a Cloudflare `send_email` binding named `CONTACT_MAIL`, a verified sending domain for the sender in [notify.js](portfolio/worker/notify.js), and a verified destination stored in the Worker secret `CONTACT_TO`. The visitor's email is the reply address. Keep the destination out of Git and the public profile.
+
+The desk shows whether each message stayed in the inbox only, is pending, failed to send, or was accepted by Cloudflare. Acceptance does not confirm delivery to the recipient's mailbox. Enabling email affects future submissions only.
 
 ## Deployment
 
