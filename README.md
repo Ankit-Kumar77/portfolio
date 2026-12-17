@@ -75,9 +75,7 @@ Put a portrait and résumé in `portfolio/public`, then set `portrait` to `/port
 
 The hosted build uses its own inbox by default. To use an external form service, set `PUBLIC_FORM_ENDPOINT` to a public endpoint that accepts form data. An email address in the static profile enables the visitor’s email app when no endpoint is set. Keep private keys out of public settings.
 
-With the built-in contact form, the Worker saves each submission to the private inbox before attempting an optional email copy. The copy requires a Cloudflare `send_email` binding named `CONTACT_MAIL`, a verified sending domain for the sender in [notify.js](portfolio/worker/notify.js), and a verified destination stored in the Worker secret `CONTACT_TO`. The visitor's email is the reply address. Keep the destination out of Git and the public profile.
-
-The desk shows whether each message stayed in the inbox only, is pending, failed to send, or was accepted by Cloudflare. Acceptance does not confirm delivery to the recipient's mailbox. Enabling email affects future submissions only.
+The built-in contact form confirms delivery after the Worker saves the message to the private inbox. No emails are sent. **New** marks a submission since the last time the inbox was opened in this browser. The browser remembers only the latest message ID. Select a sender’s address to reply using your email app.
 
 ## Deployment
 

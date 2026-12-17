@@ -1,6 +1,5 @@
 import {unstable_dev} from 'wrangler';
 import assert from 'node:assert/strict';
-import './test-email.mjs';
 const key=crypto.randomUUID();
 const mf=await unstable_dev('dist/server/index.js',{config:'wrangler.jsonc',local:true,host:'127.0.0.1',ip:'127.0.0.1',port:58908,logLevel:'error',vars:{ADMIN_KEY:key},experimental:{disableExperimentalWarning:true,disableDevRegistry:true,testMode:true},persist:false});
 const origin='http://127.0.0.1:'+mf.port;
@@ -43,12 +42,12 @@ try{
   assert.equal((await send(summary)).status,401);
   const contact=new FormData();
   contact.set('email','reader@example.com');
-  contact.set('message','Local contact check');
+  contact.set('message','Local contact check\nSecond line');
   const submitContact=()=>send('/api/contact',{method:'POST',headers:{Origin:origin,'X-Portfolio':'1'},body:contact});
   assert.equal((await submitContact()).status,200);
   const mail=await (await send(inbox,{headers})).json();
   assert.equal(mail.length,1);
-  assert.equal(mail[0].message,'Local contact check');
+  assert.equal(mail[0].message,'Local contact check\nSecond line');
   assert.equal(mail[0].email,'reader@example.com');
   assert.deepEqual(await (await send(summary,{headers})).json(),{count:1,latest:mail[0].id});
   contact.set('email','invalid');

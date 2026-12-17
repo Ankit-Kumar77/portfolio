@@ -186,6 +186,8 @@ const mailCount=byId('mail-count');
 const mailStatus=byId('mail-status');
 const reloadMail=byId<HTMLButtonElement>('refresh-mail');
 let latestMessage:string|null|undefined;
+let lastViewed:string|null|undefined;
+try{lastViewed=localStorage.getItem('desk-last-message')??undefined}catch{}
 let mailRequest=0;
 async function checkMessages(force=false){
  const request=++mailRequest;
@@ -194,22 +196,26 @@ async function checkMessages(force=false){
  try{
    const summary=await api('inbox?summary=1');
    if(request!==mailRequest)return;
-   mailCount.textContent='('+summary.count+')';
+   const fresh=summary.latest&&summary.latest!==lastViewed;
+   mailCount.textContent='('+summary.count+')'+(fresh?' · New':'');
    if(messages.hidden||(!force&&latestMessage===summary.latest))return;
    const rows=await api('inbox');
    if(request!==mailRequest)return;
    latestMessage=summary.latest;
+   if(!messages.hidden){
+     lastViewed=summary.latest;
+     if(lastViewed)try{localStorage.setItem('desk-last-message',lastViewed)}catch{}
+     mailCount.textContent='('+summary.count+')';
+   }
    container.replaceChildren();
-   notice(mailStatus,rows.length?'Showing '+rows.length+' of '+summary.count+' messages, newest first.':'No messages yet.');
+   notice(mailStatus,rows.length?(fresh?'New message. ':'')+'Showing '+rows.length+' of '+summary.count+' messages, newest first.':'No messages yet.');
    for(const row of rows){
      const item=document.createElement('article');
      const reply=document.createElement('a');
      reply.href='mailto:'+encodeURIComponent(row.email).replace('%40','@');
      reply.textContent=row.email;
      reply.className='underline';
-     const copy=row.copy==='accepted'?'Email copy accepted by Cloudflare':
-       row.copy==='failed'?'Email copy failed':row.copy==='pending'?'Email copy pending':'Inbox only';
-     item.append(reply,' · '+new Date(row.updated).toLocaleString()+' · '+copy+'\n\n'+row.message);
+     item.append(reply,' · '+new Date(row.updated).toLocaleString()+'\n\n'+row.message);
      container.append(item);
    }
  }catch(e){

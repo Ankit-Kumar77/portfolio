@@ -1,8 +1,7 @@
 import {fail,field,list,read,save} from './storage.js';
-import {sendCopy} from './notify.js';
 import {throttle} from './throttle.js';
 
-export async function receive(request,bucket,mailer,recipient) {
+export async function receive(request,bucket) {
   if(Number(request.headers.get('Content-Length'))>32768)fail(413,'Contact form is too large.');
   const data=await request.formData();
   if(data.get('website'))fail(400,'Check the form.');
@@ -13,15 +12,7 @@ export async function receive(request,bucket,mailer,recipient) {
   throttle(request,'contact',5);
   const updated=new Date().toISOString();
   const id=crypto.randomUUID();
-  const record={email,message,updated};
-  const enabled=!!(mailer&&recipient);
-  const saved=await save(bucket,'inbox/'+id,{...record,copy:enabled?'pending':'off'},null,{id,updated});
-  // The stored copy is authoritative even if email is temporarily unavailable.
-  if(enabled){
-    const copy=await sendCopy(mailer,recipient,record);
-    try{await save(bucket,'inbox/'+id,{...record,copy},saved.version,{id,updated})}
-    catch{console.warn('Could not update email status for a saved contact message.')}
-  }
+  await save(bucket,'inbox/'+id,{email,message,updated},null,{id,updated});
   return {delivered:true};
 }
 
