@@ -11,18 +11,19 @@ const { title, description = p.introduction } = Astro.props;
 const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],['Skills','/#skills'],['Blog','/blog/'],['Contact','/#contact']];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="cosmic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <meta name="theme-color" content="#090909"/>
+  <meta name="theme-color" content="#0e0b20"/>
   <script is:inline>
    // Resolve the saved palette before first paint, including on direct article links.
    (()=>{
      const root=document.documentElement;
      const system=matchMedia('(prefers-reduced-motion: reduce)');
      const colors={midnight:'#090909',sunrise:'#fff5e7',monsoon:'#0a1823',cosmic:'#0e0b20'};
-     let mode='midnight',motion='full';
+     const defaultScene=root.dataset.scene;
+     let mode=defaultScene,motion='full';
      function apply(){
        const hour=new Date().getHours();
        const day=hour<6||hour>=22?'midnight':hour<17?'sunrise':'cosmic';
@@ -36,7 +37,7 @@ const links = [['Home','/#hero'],['About','/about/'],['Projects','/#projects'],[
      function read(){
        try{
          const saved=JSON.parse(localStorage.getItem('portfolio-sky')||'{}');
-         mode=saved.mode==='auto'||Object.hasOwn(colors,saved.mode)?saved.mode:'midnight';
+         mode=saved.mode==='auto'||Object.hasOwn(colors,saved.mode)?saved.mode:defaultScene;
          motion=saved.motion==='reduced'?'reduced':'full';
        }catch{}
        apply();

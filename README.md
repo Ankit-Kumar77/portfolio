@@ -10,7 +10,7 @@ The **Your local time** clock on the homepage uses a timestamp from Cloudflare. 
 
 ## Atmospheres
 
-Use the icon beside the **A** in the header to choose Midnight, Sunrise, Monsoon or Cosmic. New visitors start in Midnight. Automatic mode uses the browser’s local clock, with Sunrise from 06:00, Cosmic from 17:00 and Midnight from 22:00. Monsoon is available by manual selection. Choosing any scene turns off Automatic.
+New visitors start in **Cosmic**. Use the icon beside the **A** in the header to choose Midnight, Sunrise, Monsoon or Cosmic. Automatic mode uses the browser’s local clock, with Sunrise from 06:00, Cosmic from 17:00 and Midnight from 22:00. Monsoon is available by manual selection. Choosing any scene turns off Automatic.
 
 The browser stores scene and motion preferences under `portfolio-sky`. Reduce motion also respects the device setting. Audio starts only on request. Use **Follow atmosphere** in the track list for scene-specific music, or choose a track to keep it through scene changes.
 
