@@ -15,7 +15,7 @@ import '../styles/admin.css';
     <button id="new" class="action primary">New post</button>
     <a href="/blog/" class="action">View blog</a>
     <button class="action" id="comments" aria-controls="moderation">Comments<span id="pending-count"></span></button>
-    <button class="action" id="mail">Inbox</button>
+    <button class="action" id="mail" aria-controls="messages">Inbox<span id="mail-count" aria-live="polite"></span></button>
     <button class="action" id="settings">Profile</button>
    </div>
    <section hidden id="moderation" class="panel mb-8">
@@ -28,7 +28,14 @@ import '../styles/admin.css';
     <div id="reviews"></div>
     <button class="action" hidden id="older">Load older comments</button>
    </section>
-   <section hidden id="messages" class="panel mb-8"><h3>Inbox</h3><div id="received"></div></section>
+   <section hidden id="messages" class="panel mb-8">
+    <div class="flex items-center justify-between gap-3">
+     <h3>Contact messages</h3>
+     <button class="action" id="refresh-mail">Refresh</button>
+    </div>
+    <p class="mt-3" id="mail-status" role="status"></p>
+    <div id="received"></div>
+   </section>
    <form hidden id="profile" class="panel mb-8">
     <h3>Public profile</h3>
     <p class="mt-3">Uploads appear on your portfolio. Use files up to 5 MB each.</p>

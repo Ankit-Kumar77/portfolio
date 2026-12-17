@@ -137,6 +137,10 @@ async function init(){
    feedback.textContent='Only you can see drafts. Publishing makes a post visible to everyone with access to this site.';
    byId('workspace').hidden=false;
    void refreshComments();
+   if(location.hash==='#inbox')openInbox();
+   else void checkMessages();
+   window.setInterval(()=>{if(!document.hidden)void checkMessages()},60000);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkMessages()});
  }catch(e){notice(feedback,(e as Error).message,true)}
 }
 init();
@@ -178,27 +182,51 @@ profile.onsubmit=async event=>{
  }catch(e){notice(result,(e as Error).message,true)}
  finally{btn.disabled=false}
 };
-byId('mail').onclick=async()=>{
- moderation.hidden=true;
- profile.hidden=true;
- if(!messages.hidden){messages.hidden=true;return}
+const mailCount=byId('mail-count');
+const mailStatus=byId('mail-status');
+const reloadMail=byId<HTMLButtonElement>('refresh-mail');
+let latestMessage:string|null|undefined;
+let mailRequest=0;
+async function checkMessages(force=false){
+ const request=++mailRequest;
  const container=byId('received');
- messages.hidden=false;
- container.textContent='Loading messages…';
+ if(force){reloadMail.disabled=true;notice(mailStatus,'Checking for messages…')}
  try{
+   const summary=await api('inbox?summary=1');
+   if(request!==mailRequest)return;
+   mailCount.textContent='('+summary.count+')';
+   if(messages.hidden||(!force&&latestMessage===summary.latest))return;
    const rows=await api('inbox');
-   container.textContent=rows.length?'Latest 50 messages':'No messages yet.';
+   if(request!==mailRequest)return;
+   latestMessage=summary.latest;
+   container.replaceChildren();
+   notice(mailStatus,rows.length?'Showing '+rows.length+' of '+summary.count+' messages, newest first.':'No messages yet.');
    for(const row of rows){
      const item=document.createElement('article');
      const reply=document.createElement('a');
-     reply.href='mailto:'+encodeURIComponent(row.email);
+     reply.href='mailto:'+encodeURIComponent(row.email).replace('%40','@');
      reply.textContent=row.email;
      reply.className='underline';
      item.append(reply,' · '+new Date(row.updated).toLocaleString()+'\n\n'+row.message);
      container.append(item);
    }
- }catch(e){notice(container,(e as Error).message,true)}
+ }catch(e){
+   if(request!==mailRequest)return;
+   mailCount.textContent='!';
+   notice(mailStatus,(e as Error).message,true);
+ }finally{if(request===mailRequest)reloadMail.disabled=false}
+}
+function openInbox(){
+ moderation.hidden=true;
+ profile.hidden=true;
+ messages.hidden=false;
+ void checkMessages(true);
+}
+byId('mail').onclick=()=>{
+ if(messages.hidden)openInbox();
+ else messages.hidden=true;
 };
+reloadMail.onclick=()=>checkMessages(true);
 
 type Review={id:number;slug:string;name:string;message:string;created:string};
 const moderation=byId('moderation');

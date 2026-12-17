@@ -7,7 +7,7 @@
 #desk .edit-label{float:right;margin:2px 0 4px 12px;color:var(--green);font:.78rem var(--mono)}
 #desk .danger{color:#ffb6ad;border-color:#76423e}
 #desk .danger:hover{color:white;background:#722f2a}
-#desk #pending-count,#desk #moderation [aria-pressed=true]{color:var(--green)}
+#desk #pending-count,#desk #mail-count,#desk #moderation [aria-pressed=true]{color:var(--green)}
 #desk #reviews article{border-top:1px solid #333;margin-top:18px;padding-top:18px;overflow-wrap:anywhere}
 #desk #reviews p{white-space:pre-wrap;color:#ddd;margin-top:10px}
 #desk label{display:block;margin:18px 0;color:#ddd;font-size:.94rem}

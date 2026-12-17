@@ -25,7 +25,7 @@ async function serve(request,env){
   const thread=path.match(/^\/api\/discussion\/([a-z0-9-]{1,96})$/);
   if(thread)return json(await discussion(request,env.BUCKET.sql,thread[1],assets,url));
   if(path==='/api/contact' && request.method==='POST')return json(await receive(request,env.BUCKET));
-  if(path==='/api/admin/inbox' && get)return json(await inbox(env.BUCKET));
+  if(path==='/api/admin/inbox' && get)return json(await inbox(env.BUCKET,url.searchParams.has('summary')));
   if(path==='/api/admin/settings'){
     if(get)return json(await settings(env.BUCKET));
     if(request.method==='POST')return json(await update(request,env.BUCKET));

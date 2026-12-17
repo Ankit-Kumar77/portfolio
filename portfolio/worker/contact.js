@@ -11,9 +11,12 @@ export async function receive(request,bucket) {
   return {delivered:true};
 }
 
-export async function inbox(bucket) {
-  const messages=(await list(bucket,'inbox/')).slice(0,50);
-  return Promise.all(messages.map(item=>read(bucket,'inbox/'+item.id)));
+export async function inbox(bucket,summary=false) {
+  const messages=await list(bucket,'inbox/');
+  if(summary)return {count:messages.length,latest:messages[0]?.id??null};
+  return Promise.all(messages.slice(0,50).map(async item=>({
+    ...await read(bucket,'inbox/'+item.id),id:item.id
+  })));
 }
 
 export async function settings(bucket) {
