@@ -105,5 +105,3 @@ npm run deploy:cloudflare
 The [Cloudflare configuration](portfolio/wrangler.jsonc) defines the Worker, static asset directory, and SQLite migration. Keep the binding, class name and object name stable across releases to preserve the data. Only fingerprinted assets bypass the Worker. The editor, feeds and public HTML are served by the Worker. If a free quota is exhausted, requests can fail until the quota resets.
 
 For a fresh installation, provision the `ADMIN_KEY` Worker secret after deploying. On Windows, run `.\scripts\owner-key.ps1 -Action Provision` from `portfolio`. It generates a random key on the first run and reuses the existing encrypted backup on subsequent runs. On other systems, use `npx wrangler secret put ADMIN_KEY` with a password manager generated, high-entropy printable ASCII key (32 to 128 characters). Changing the secret invalidates all sessions. The login fails closed if the secret is absent.
-
-The standalone Astro development server and static builds show file-based content only. They do not provide hosted sign-in, storage or the inbox.
